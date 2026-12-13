@@ -221,3 +221,13 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Projet ugc-portfolio-data
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+.astro/
+*.mp4
+*.mov
