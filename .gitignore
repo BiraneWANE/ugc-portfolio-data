@@ -231,3 +231,6 @@ dist/
 .astro/
 *.mp4
 *.mov
+
+# Documents internes : jamais dans le dépôt
+*.pdf

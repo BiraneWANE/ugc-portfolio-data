@@ -1,0 +1,6 @@
+# Fins de ligne identiques sur Windows, Linux et en CI
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.webp binary
+*.woff2 binary
