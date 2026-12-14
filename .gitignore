@@ -242,3 +242,6 @@ docs/0006_suite.md
 # Service Python en local
 *.db
 .venv/
+
+# Le site a besoin de son dossier lib (ignoré par la règle Python « lib/ » plus haut)
+!apps/site/src/lib/
