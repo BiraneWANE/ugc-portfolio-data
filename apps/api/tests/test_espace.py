@@ -134,3 +134,25 @@ def test_config_par_variables(settings, compte, demande):
         assert c.post("/demandes", json=demande).json()["total_eur"] == 240
         connecter(c, compte)
         assert c.get("/admin/config").json()["themes"] == [{"id": "mode", "label": "Mode"}]
+
+
+def test_lien_de_reconstruction_mal_colle_ne_bloque_pas(client, compte, monkeypatch):
+    """Un DEPLOY_HOOK_URL mal collé (guillemets, commande curl…) ne doit jamais empêcher de publier."""
+    import dataclasses
+
+    import httpx
+
+    from app import admin
+
+    def faux_post(url, **_):  # aucun appel réseau pendant les tests
+        httpx.URL(url)  # lève InvalidURL comme en vrai si l'adresse est mal formée
+        raise httpx.ConnectError("hébergeur injoignable")
+
+    monkeypatch.setattr(admin.httpx, "post", faux_post)
+    connecter(client, compte)
+    client.app.state.bunny_create = lambda cfg, title: "vid-hook"
+    client.post("/admin/videos", json={"titre": "Test", "theme": "beaute"}, headers=ESPACE)
+    for mauvais in ['curl -d "" "https://exemple.invalid/hook"', "pas une adresse", '  "https://exemple.invalid/x"  ']:
+        client.app.state.settings = dataclasses.replace(client.app.state.settings, deploy_hook_url=mauvais)
+        r = client.patch("/admin/videos/vid-hook", json={"publiee": True}, headers=ESPACE)
+        assert r.status_code == 200, (mauvais, r.text)

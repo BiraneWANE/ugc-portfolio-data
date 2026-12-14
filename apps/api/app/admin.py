@@ -153,13 +153,17 @@ def _check_publication(video: Video) -> None:
 
 
 def _rebuild_site(request: Request) -> None:
-    url = request.app.state.settings.deploy_hook_url
+    # La reconstruction est un bonus : une adresse mal collée ou un hébergeur indisponible
+    # ne doit jamais empêcher de publier ou de retirer une vidéo.
+    url = (request.app.state.settings.deploy_hook_url or "").strip().strip('"').strip("'")
     if not url:
         return
     try:
-        httpx.post(url, timeout=10)
-    except httpx.HTTPError:
-        log.warning("reconstruction du site non déclenchée")
+        reponse = httpx.post(url, timeout=10)
+        if reponse.status_code >= 400:
+            log.warning("reconstruction du site refusée (code %s)", reponse.status_code)
+    except (httpx.HTTPError, httpx.InvalidURL, ValueError):
+        log.warning("reconstruction du site non déclenchée : vérifiez DEPLOY_HOOK_URL")
 
 
 @router.get("/videos", response_model=list[VideoOut])
