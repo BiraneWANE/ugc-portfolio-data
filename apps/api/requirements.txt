@@ -4,4 +4,4 @@ sqlalchemy==2.1.10
 psycopg[binary]==3.3.10
 uvicorn[standard]==0.54.0
 httpx==0.29.0
-reportlab==5.0.1
+reportlab==5.1.3
