@@ -1,9 +1,13 @@
 ---
 import site from '../data/site.json';
+// Petit texte au-dessus du titre : personnalisable, sinon « Créatrice UGC à <ville> ».
+const surTitre = site.surTitre ?? `Créatrice UGC à ${site.city}`;
+// Vidéo de présentation : le bloc n'apparaît que si une adresse de vidéo est renseignée.
+const videoPresentation = site.videoPresentation;
 ---
 <section class="conteneur hero">
   <div class="texte">
-    <p class="sur-titre">Créatrice UGC à {site.city}</p>
+    <p class="sur-titre">{surTitre}</p>
     <h1>{site.tagline}</h1>
     <p class="intro">{site.intro}</p>
     <ul class="themes" aria-label="Thèmes">
@@ -14,9 +18,10 @@ import site from '../data/site.json';
       <a class="bouton bouton-contour" href="#videos">Voir les vidéos</a>
     </div>
   </div>
-  <div class="video-presentation" role="img" aria-label="Emplacement de la vidéo de présentation">
-    <span>Vidéo de présentation</span>
-  </div>
+  {videoPresentation && (
+    <video class="video-presentation" src={videoPresentation} controls muted playsinline preload="metadata"
+      aria-label={`Vidéo de présentation de ${site.name}`}></video>
+  )}
 </section>
 <style>
   .hero { display: flex; flex-wrap: wrap; gap: 56px; align-items: center; padding-block: 48px 72px; }
@@ -28,6 +33,6 @@ import site from '../data/site.json';
   .video-presentation {
     flex: 1 1 280px; max-width: 320px; aspect-ratio: 9 / 16; margin-inline: auto;
     background: var(--vignette); border-radius: 28px;
-    display: flex; align-items: center; justify-content: center; font-size: 14px; color: var(--texte-doux);
+    object-fit: cover;
   }
 </style>
