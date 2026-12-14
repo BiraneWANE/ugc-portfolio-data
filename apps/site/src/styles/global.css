@@ -1,0 +1,58 @@
+/* Valeurs par défaut (charte beige, brun, terracotta). Les couleurs de chaque créatrice viennent de theme.css. */
+:root {
+  --fond: #F4EDE4;
+  --fond-2: #EADFD2;
+  --carte: #FBF7F2;
+  --vignette: #E6D9CA;
+  --texte: #3B2A20;
+  --texte-doux: #5E4A3C;
+  --bordure: #C9B8A6;
+  --accent: #A44A28;
+  --accent-fonce: #7E3519;
+  --sur-titre: #8A3D20;
+  --clair-sur-fonce: #D9CBBB;
+  --ligne-sur-fonce: #5C4636;
+  --titre: 'Fraunces', Georgia, serif;
+  --texte-police: 'DM Sans', system-ui, sans-serif;
+  --largeur: 1200px;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--fond);
+  color: var(--texte);
+  font-family: var(--texte-police);
+  font-size: 16px;
+  line-height: 1.55;
+}
+a { color: var(--accent); }
+a:hover { color: var(--accent-fonce); }
+h1, h2, h3 { font-family: var(--titre); font-weight: 600; margin: 0; }
+h2 { font-size: clamp(30px, 4vw, 40px); }
+.conteneur { max-width: var(--largeur); margin: 0 auto; padding-inline: 32px; }
+.bouton {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 12px 22px; border-radius: 999px;
+  font: inherit; font-weight: 500; text-decoration: none; cursor: pointer;
+  border: 1px solid var(--texte);
+}
+.bouton-plein { background: var(--texte); color: #FFFFFF; }
+.bouton-plein:hover { background: #2A1D16; color: #FFFFFF; }
+.bouton-accent { background: var(--accent); border-color: var(--accent); color: #FFFFFF; }
+.bouton-accent:hover { background: var(--accent-fonce); color: #FFFFFF; }
+.bouton-contour { background: transparent; color: var(--texte); }
+.pastille {
+  display: inline-block; border: 1px solid var(--bordure); border-radius: 999px;
+  padding: 6px 14px; font-size: 14px;
+}
+.sur-titre {
+  margin: 0; font-size: 14px; font-weight: 700; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--sur-titre);
+}
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.visuellement-cache {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+@media (max-width: 640px) { .conteneur { padding-inline: 20px; } }

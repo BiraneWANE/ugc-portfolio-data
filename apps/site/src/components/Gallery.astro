@@ -1,0 +1,106 @@
+---
+import site from '../data/site.json';
+import { loadVideos } from '../lib/videos.js';
+const videos = await loadVideos(site.videos, import.meta.env.PUBLIC_API_URL);
+const themeLabel = Object.fromEntries(site.themes.map((t) => [t.id, t.label]));
+---
+<section id="videos" class="conteneur galerie">
+  <h2>Mes vidéos</h2>
+  <div class="filtres" role="group" aria-label="Filtrer les vidéos par thème">
+    <button type="button" class="filtre actif" data-filtre="tous" aria-pressed="true">Toutes</button>
+    {site.themes.map((t) => (
+      <button type="button" class="filtre" data-filtre={t.id} aria-pressed="false">{t.label}</button>
+    ))}
+  </div>
+  <ul class="cartes">
+    {videos.map((v) => (
+      <li class="carte" data-theme={v.theme}>
+        {v.hls ? (
+          <div class="vignette lecteur" data-hls={v.hls} data-mp4={v.mp4 ?? ''}>
+            {v.poster && <img src={v.poster} alt="" loading="lazy" decoding="async" width="360" height="640" />}
+            <button type="button" class="lire" aria-label={`Lire la vidéo : ${v.title}`}><span aria-hidden="true">▶</span></button>
+          </div>
+        ) : (
+          <div class="vignette" role="img" aria-label={`Emplacement vidéo : ${v.title}`}><span>Vidéo</span></div>
+        )}
+        <p class="titre">{v.brand ? `${v.brand} · ${v.title}` : v.title}</p>
+        <p class="contexte">{themeLabel[v.theme] ?? v.theme}{v.context ? ` · ${v.context}` : ''}</p>
+      </li>
+    ))}
+  </ul>
+  <p class="vide" hidden>Pas encore de vidéo dans ce thème.</p>
+</section>
+<script>
+  // Lecture au clic : rien n'est téléchargé tant que la visiteuse ne lance pas la vidéo.
+  document.querySelectorAll<HTMLElement>('.lecteur').forEach((bloc) => {
+    bloc.querySelector('.lire')?.addEventListener('click', async () => {
+      const video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'auto';
+      const hls = bloc.dataset.hls ?? '';
+      const mp4 = bloc.dataset.mp4 ?? '';
+      bloc.replaceChildren(video);
+      if (video.canPlayType('application/vnd.apple.mpegurl')) {
+        video.src = hls; // Safari et iPhone lisent ce format directement
+      } else {
+        const { default: Hls } = await import('hls.js');
+        if (Hls.isSupported()) {
+          const lecteur = new Hls({ capLevelToPlayerSize: true });
+          lecteur.loadSource(hls);
+          lecteur.attachMedia(video);
+        } else if (mp4) {
+          video.src = mp4; // MP4 de secours
+        }
+      }
+      video.play().catch(() => {});
+    });
+  });
+
+  const boutons = document.querySelectorAll<HTMLButtonElement>('.filtre');
+  const cartes = document.querySelectorAll<HTMLElement>('.carte');
+  const vide = document.querySelector<HTMLElement>('.vide');
+  boutons.forEach((bouton) => {
+    bouton.addEventListener('click', () => {
+      const filtre = bouton.dataset.filtre;
+      boutons.forEach((b) => {
+        const actif = b === bouton;
+        b.classList.toggle('actif', actif);
+        b.setAttribute('aria-pressed', String(actif));
+      });
+      let visibles = 0;
+      cartes.forEach((carte) => {
+        const montrer = filtre === 'tous' || carte.dataset.theme === filtre;
+        carte.hidden = !montrer;
+        if (montrer) visibles++;
+      });
+      if (vide) vide.hidden = visibles > 0;
+    });
+  });
+</script>
+<style>
+  .galerie { display: flex; flex-direction: column; gap: 28px; padding-block: 80px 40px; }
+  .filtres { display: flex; flex-wrap: wrap; gap: 8px; }
+  .filtre {
+    min-height: 44px; padding: 10px 18px; border-radius: 999px; font: inherit; font-size: 14px; cursor: pointer;
+    background: transparent; color: var(--texte); border: 1px solid var(--bordure);
+  }
+  .filtre.actif { background: var(--texte); color: #FFFFFF; border-color: var(--texte); }
+  .cartes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 24px; }
+  .carte { display: flex; flex-direction: column; gap: 10px; }
+  .carte[hidden] { display: none; }
+  .vignette {
+    width: 100%; aspect-ratio: 9 / 16; background: var(--vignette); border-radius: 20px;
+    display: flex; align-items: center; justify-content: center; font-size: 14px; color: var(--texte-doux);
+  }
+  .lecteur { position: relative; overflow: hidden; }
+  .lecteur img, .lecteur :global(video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .lire {
+    position: relative; width: 64px; height: 64px; border-radius: 50%; border: 0; cursor: pointer;
+    background: rgba(255, 255, 255, .9); color: var(--texte); font-size: 22px;
+  }
+  .lire:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .titre { margin: 0; font-weight: 700; }
+  .contexte { margin: 0; font-size: 14px; color: var(--texte-doux); }
+  .vide { margin: 0; color: var(--texte-doux); }
+</style>

@@ -1,0 +1,115 @@
+---
+import pricing from '../data/pricing.json';
+const euro = (n: number) => `${n.toLocaleString('fr-FR')} €`;
+const packPct = Math.round(pricing.packDiscount * 100);
+---
+<section id="tarifs" class="tarifs">
+  <div class="conteneur grille">
+    <div class="liste">
+      <h2>Tarifs</h2>
+      <p class="mention">Prix nets, TVA non applicable (art. 293 B du CGI).</p>
+      <dl>
+        {pricing.formats.map((f) => (
+          <div class="ligne"><dt>Vidéo {f.label.toLowerCase()}<span>{f.details}</span></dt><dd>{euro(f.price)}</dd></div>
+        ))}
+        <div class="ligne"><dt>Pack de {pricing.packSize} vidéos</dt><dd>−{packPct} %</dd></div>
+        {pricing.options.map((o) => (
+          <div class="ligne"><dt>{o.label}</dt><dd>+{euro(o.price)}{o.adsPrice ? ` / +${euro(o.adsPrice)} en publicité` : ''}</dd></div>
+        ))}
+        {pricing.onQuote.map((q) => (
+          <div class="ligne"><dt>{q.label}<span>{q.note}</span></dt><dd>Sur devis</dd></div>
+        ))}
+      </dl>
+    </div>
+
+    <form id="devis" class="calculateur" aria-labelledby="titre-devis">
+      <h3 id="titre-devis">Calculez votre devis</h3>
+      <fieldset>
+        <legend>Type de vidéo</legend>
+        <div class="choix">
+          {pricing.formats.map((f, i) => (
+            <label class="option"><input type="radio" name="format" value={f.id} checked={i === 0} /><span>{f.label}</span></label>
+          ))}
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Nombre de vidéos</legend>
+        <div class="choix">
+          <label class="option"><input type="radio" name="quantite" value="1" checked /><span>1 vidéo</span></label>
+          <label class="option"><input type="radio" name="quantite" value={String(pricing.packSize)} /><span>Pack de {pricing.packSize} (−{packPct} %)</span></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Options</legend>
+        <div class="choix colonne">
+          {pricing.options.map((o) => (
+            <label class="option"><input type="checkbox" name="option" value={o.id} /><span>{o.label}</span></label>
+          ))}
+          {pricing.onQuote.map((q) => (
+            <label class="option"><input type="checkbox" name="surdevis" value={q.id} /><span>{q.label} (sur devis)</span></label>
+          ))}
+        </div>
+      </fieldset>
+      <div class="total">
+        <span>Total estimé</span>
+        <output id="total" aria-live="polite">{euro(pricing.formats[0].price)}</output>
+      </div>
+      <p id="note-devis" class="note" hidden></p>
+      <a class="bouton bouton-accent" href="#demande">Envoyer ma demande</a>
+    </form>
+  </div>
+</section>
+<script>
+  import pricing from '../data/pricing.json';
+  import { computeQuote, formatEuro } from '../lib/quote.js';
+
+  const form = document.querySelector<HTMLFormElement>('#devis');
+  const total = document.querySelector<HTMLOutputElement>('#total');
+  const note = document.querySelector<HTMLParagraphElement>('#note-devis');
+
+  function mettreAJour() {
+    if (!form || !total || !note) return;
+    const data = new FormData(form);
+    const quote = computeQuote(pricing, {
+      format: String(data.get('format')),
+      quantity: Number(data.get('quantite')),
+      options: data.getAll('option').map(String),
+      onQuote: data.getAll('surdevis').map(String),
+    });
+    total.value = formatEuro(quote.total);
+    note.hidden = quote.onQuote.length === 0;
+    note.textContent = quote.onQuote.map((n) => `+ ${n}`).join(' ');
+  }
+  form?.addEventListener('change', mettreAJour);
+  mettreAJour();
+</script>
+<style>
+  .tarifs { background: var(--texte); color: var(--fond); }
+  .grille { display: flex; flex-wrap: wrap; gap: 48px; padding-block: 72px; }
+  .liste { flex: 999 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+  .mention { margin: 0; color: var(--clair-sur-fonce); }
+  dl { margin: 0; }
+  .ligne { display: flex; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--ligne-sur-fonce); padding: 12px 0; }
+  dt span { display: block; font-size: 14px; color: var(--clair-sur-fonce); }
+  dd { margin: 0; font-weight: 700; text-align: right; white-space: nowrap; }
+  .calculateur {
+    flex: 1 1 360px; background: var(--fond); color: var(--texte); border-radius: 24px; padding: 28px;
+    display: flex; flex-direction: column; gap: 16px; align-self: flex-start;
+  }
+  h3 { font-size: 26px; }
+  fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  legend { font-size: 14px; font-weight: 700; padding: 0; margin-bottom: 8px; }
+  .choix { display: flex; flex-wrap: wrap; gap: 8px; }
+  .choix.colonne { flex-direction: column; }
+  .option { position: relative; display: inline-flex; }
+  .option input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .option span {
+    display: inline-flex; align-items: center; min-height: 44px; padding: 10px 16px; border-radius: 999px;
+    border: 1px solid var(--texte); font-size: 14px; cursor: pointer; width: 100%;
+  }
+  .option input:checked + span { background: var(--texte); color: #FFFFFF; }
+  .option input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .total { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid var(--bordure); padding-top: 16px; }
+  output { font-family: var(--titre); font-size: 34px; font-weight: 600; }
+  .note { margin: 0; font-size: 13px; color: var(--texte-doux); }
+</style>

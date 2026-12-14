@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro';
+import site from '../data/site.json';
+---
+<Base title={`Mentions légales, ${site.name}`}>
+  <main class="conteneur texte-legal">
+    <p><a href="/">Retour au site</a></p>
+    <h1>Mentions légales</h1>
+
+    <h2>Éditrice du site</h2>
+    <p>[Nom, statut et numéro SIREN à compléter], [adresse de domiciliation].<br />Contact : {site.email}</p>
+
+    <h2>Hébergement</h2>
+    <p>Site : Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, États-Unis.<br />
+    Service des demandes : Render Services, Inc., serveurs situés à Francfort (Allemagne).<br />
+    Base de données : Neon, serveurs situés à Francfort (Allemagne).<br />
+    Vidéos : Bunny Stream (BunnyWay d.o.o., Slovénie).</p>
+
+    <h2 id="donnees">Données personnelles</h2>
+    <p><strong>Ce qui est collecté.</strong> Quand vous envoyez une demande : le nom de la marque, votre nom, votre adresse mail, le site de la marque si vous le donnez, votre message et la formule choisie. Rien d'autre. Votre adresse IP n'est pas enregistrée.</p>
+    <p><strong>Pourquoi.</strong> Uniquement pour répondre à votre demande et, si elle aboutit, préparer le devis et la facture. Base légale : votre consentement et les mesures préalables à un contrat.</p>
+    <p><strong>Combien de temps.</strong> Une demande sans suite est supprimée automatiquement 3 ans après le dernier échange. Une demande qui aboutit est conservée le temps imposé par les règles comptables.</p>
+    <p><strong>Qui y a accès.</strong> La créatrice et la personne qui assure la maintenance technique du site. Les données ne sont ni vendues ni partagées.</p>
+    <p><strong>Protection anti-robots.</strong> Le formulaire peut utiliser Cloudflare Turnstile, qui vérifie qu'une personne remplit le formulaire, sans cookie publicitaire.</p>
+    <p><strong>Vos droits.</strong> Vous pouvez demander l'accès, la correction ou la suppression de vos données à {site.email}. Vous pouvez aussi adresser une réclamation à la CNIL (cnil.fr).</p>
+
+    <h2>Cookies</h2>
+    <p>Ce site ne dépose aucun cookie publicitaire ni de mesure d'audience.</p>
+  </main>
+</Base>
+<style>
+  .texte-legal { padding-block: 64px; max-width: 760px; display: flex; flex-direction: column; gap: 12px; }
+  h1 { font-size: 40px; margin-bottom: 12px; }
+  h2 { font-size: 24px; margin-top: 16px; }
+  p { margin: 0; }
+</style>

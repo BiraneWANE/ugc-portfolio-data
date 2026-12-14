@@ -1,0 +1,114 @@
+{
+  "name": "Léa Martin UGC",
+  "city": "Lyon",
+  "handle": "@leamartin.ugc",
+  "email": "contact@exemple.fr",
+  "tagline": "Des vidéos naturelles qui donnent envie d'acheter.",
+  "intro": "Beauté, soin, maison, food, lifestyle et famille. Des vidéos tournées comme par une vraie cliente, livrées prêtes à publier sur vos réseaux ou en publicité.",
+  "themes": [
+    {
+      "id": "beaute",
+      "label": "Beauté et soin"
+    },
+    {
+      "id": "maison",
+      "label": "Maison"
+    },
+    {
+      "id": "food",
+      "label": "Food"
+    },
+    {
+      "id": "lifestyle",
+      "label": "Lifestyle"
+    },
+    {
+      "id": "famille",
+      "label": "Famille"
+    }
+  ],
+  "stats": [
+    {
+      "value": "5 ans",
+      "label": "de partenariats avec des marques (exemple)"
+    },
+    {
+      "value": "120",
+      "label": "vidéos livrées (exemple)"
+    },
+    {
+      "value": "5 jours",
+      "label": "entre le brief et la livraison"
+    }
+  ],
+  "brands": [
+    "Marque Exemple",
+    "Atelier Fictif",
+    "Maison Démo",
+    "Studio Test"
+  ],
+  "videos": [
+    {
+      "brand": "[Marque]",
+      "theme": "beaute",
+      "title": "Soin du visage",
+      "context": "Routine du matin, face caméra"
+    },
+    {
+      "brand": "[Marque]",
+      "theme": "maison",
+      "title": "Maison",
+      "context": "Avant / après d'une chambre"
+    },
+    {
+      "brand": "[Marque]",
+      "theme": "food",
+      "title": "Food",
+      "context": "Recette rapide en cuisine"
+    },
+    {
+      "brand": "[Marque]",
+      "theme": "famille",
+      "title": "Famille",
+      "context": "Jeu en mains, en famille"
+    }
+  ],
+  "method": [
+    {
+      "title": "Votre brief",
+      "text": "Vous choisissez vos options et décrivez votre produit. Réponse sous 24 h."
+    },
+    {
+      "title": "Le script",
+      "text": "Je vous propose l'accroche et le déroulé. Vous validez avant le tournage."
+    },
+    {
+      "title": "Tournage et montage",
+      "text": "Tournage chez moi ou en extérieur, montage et voix off inclus."
+    },
+    {
+      "title": "Livraison",
+      "text": "Fichiers prêts à publier sous 5 jours, une retouche incluse."
+    }
+  ],
+  "decor": "Salon lumineux, cuisine, salle de bain, extérieurs (exemple).",
+  "gear": "Téléphone récent, micro-cravate, lumière continue (exemple).",
+  "faq": [
+    {
+      "q": "Montrez-vous des enfants dans les vidéos ?",
+      "a": "C'est possible et ça se discute au cas par cas : le prix dépend notamment du fait que leur visage apparaisse ou non. Un contrat spécifique est signé avant le tournage."
+    },
+    {
+      "q": "Puis-je utiliser les vidéos en publicité ?",
+      "a": "Oui, avec la formule Publicité (300 €) : les droits publicitaires sont inclus pour 12 mois, sur Instagram, TikTok, Google…"
+    },
+    {
+      "q": "Combien de retouches sont incluses ?",
+      "a": "Une retouche est incluse (deux pour la vidéo sans montage). Une retouche supplémentaire coûte 50 €."
+    },
+    {
+      "q": "Facturez-vous la TVA ?",
+      "a": "Non : TVA non applicable, article 293 B du CGI. Les prix affichés sont les prix nets."
+    }
+  ]
+}

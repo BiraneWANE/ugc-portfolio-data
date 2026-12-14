@@ -1,0 +1,23 @@
+---
+import site from '../data/site.json';
+---
+<section id="methode" class="conteneur methode">
+  <h2>Comment on travaille</h2>
+  <ol class="etapes">
+    {site.method.map((m, i) => (
+      <li class="etape">
+        <p class="numero" aria-hidden="true">{i + 1}</p>
+        <h3>{m.title}</h3>
+        <p>{m.text}</p>
+      </li>
+    ))}
+  </ol>
+</section>
+<style>
+  .methode { display: flex; flex-direction: column; gap: 28px; padding-block: 60px; }
+  .etapes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
+  .etape { background: var(--carte); border-radius: 20px; padding: 24px; }
+  .numero { margin: 0; font-family: var(--titre); font-size: 28px; color: var(--accent); }
+  h3 { margin: 8px 0; font-family: var(--texte-police); font-size: 18px; font-weight: 700; }
+  .etape p:last-child { margin: 0; font-size: 15px; }
+</style>

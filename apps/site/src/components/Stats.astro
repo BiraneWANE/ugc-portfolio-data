@@ -1,0 +1,21 @@
+---
+import site from '../data/site.json';
+---
+<section class="bande" aria-label="Chiffres clés">
+  <div class="conteneur grille">
+    {site.stats.map((s) => (
+      <div><p class="valeur">{s.value}</p><p class="libelle">{s.label}</p></div>
+    ))}
+    <div>
+      <p class="sur-titre">Ils m'ont fait confiance</p>
+      <p class="marques">{site.brands.join(' · ')}</p>
+    </div>
+  </div>
+</section>
+<style>
+  .bande { background: var(--fond-2); }
+  .grille { display: flex; flex-wrap: wrap; gap: 32px; justify-content: space-between; padding-block: 32px; }
+  .valeur { margin: 0; font-family: var(--titre); font-size: 36px; font-weight: 600; }
+  .libelle { margin: 0; font-size: 14px; color: var(--texte-doux); }
+  .marques { margin: 6px 0 0; }
+</style>

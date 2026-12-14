@@ -1,0 +1,139 @@
+---
+// Formulaire de demande : reprend la sélection du calculateur et l'envoie au service des demandes.
+const apiUrl = import.meta.env.PUBLIC_API_URL ?? 'http://localhost:8000';
+const turnstileKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
+---
+<section id="demande" class="conteneur demande" data-api={apiUrl}>
+  <div class="intro">
+    <h2>Votre demande</h2>
+    <p>Décrivez votre produit et votre idée. Votre sélection du calculateur est reprise automatiquement. Réponse sous 24 h.</p>
+    <p class="recap" id="recap" aria-live="polite"></p>
+  </div>
+  <form id="form-demande" class="formulaire" novalidate>
+    <div class="deux">
+      <label>Marque<input name="marque" required maxlength="120" autocomplete="organization" /></label>
+      <label>Votre nom<input name="contact" required maxlength="120" autocomplete="name" /></label>
+    </div>
+    <div class="deux">
+      <label>Adresse mail<input name="email" type="email" required maxlength="254" autocomplete="email" /></label>
+      <label><span>Site de la marque <span class="facultatif">(facultatif)</span></span><input name="site_marque" type="url" maxlength="300" placeholder="https://" /></label>
+    </div>
+    <label>Votre projet<textarea name="message" required minlength="10" maxlength="3000" rows="5" placeholder="Produit, idée de vidéo, date souhaitée…"></textarea></label>
+    <label class="piege" aria-hidden="true">Ne pas remplir<input name="pseudo" tabindex="-1" autocomplete="off" /></label>
+    {turnstileKey && <div class="cf-turnstile" data-sitekey={turnstileKey} data-language="fr"></div>}
+    <label class="consentement">
+      <input type="checkbox" name="consentement" required />
+      <span>J'accepte que ces informations soient utilisées pour répondre à ma demande. Elles ne sont ni vendues ni partagées (voir les <a href="/mentions-legales#donnees">mentions légales</a>).</span>
+    </label>
+    <button class="bouton bouton-accent" type="submit">Envoyer ma demande</button>
+    <p id="etat-demande" class="etat" role="status" aria-live="polite"></p>
+  </form>
+</section>
+{turnstileKey && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
+<script>
+  import pricing from '../data/pricing.json';
+  import { computeQuote, formatEuro } from '../lib/quote.js';
+
+  const section = document.querySelector<HTMLElement>('#demande');
+  const form = document.querySelector<HTMLFormElement>('#form-demande');
+  const etat = document.querySelector<HTMLParagraphElement>('#etat-demande');
+  const recap = document.querySelector<HTMLParagraphElement>('#recap');
+  const calculateur = document.querySelector<HTMLFormElement>('#devis');
+
+  function selection() {
+    const data = calculateur ? new FormData(calculateur) : new FormData();
+    return {
+      format: String(data.get('format') ?? pricing.formats[0].id),
+      quantity: Number(data.get('quantite') ?? 1),
+      options: data.getAll('option').map(String),
+      onQuote: data.getAll('surdevis').map(String),
+    };
+  }
+
+  function afficherRecap() {
+    if (!recap) return;
+    const s = selection();
+    const quote = computeQuote(pricing, s);
+    const lignes = quote.lines.map((l) => l.label).join(', ');
+    recap.textContent = `Votre sélection : ${lignes}. Total estimé : ${formatEuro(quote.total)}${quote.onQuote.length ? ' (+ éléments sur devis)' : ''}.`;
+  }
+  calculateur?.addEventListener('change', afficherRecap);
+  afficherRecap();
+
+  function message(texte: string, type: 'ok' | 'erreur' | '') {
+    if (!etat) return;
+    etat.textContent = texte;
+    etat.dataset.type = type;
+  }
+
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!form.checkValidity()) {
+      form.reportValidity();
+      return;
+    }
+    const data = new FormData(form);
+    const s = selection();
+    const corps = {
+      marque: String(data.get('marque')),
+      contact: String(data.get('contact')),
+      email: String(data.get('email')),
+      site_marque: String(data.get('site_marque') || '') || null,
+      message: String(data.get('message')),
+      consentement: data.get('consentement') === 'on',
+      pseudo: String(data.get('pseudo') || ''),
+      turnstile_token: data.get('cf-turnstile-response') ? String(data.get('cf-turnstile-response')) : null,
+      format: s.format,
+      quantite: s.quantity,
+      options: s.options,
+      sur_devis: s.onQuote,
+    };
+    const bouton = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    if (bouton) bouton.disabled = true;
+    message('Envoi en cours…', '');
+    try {
+      const reponse = await fetch(`${section?.dataset.api}/demandes`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(corps),
+      });
+      if (reponse.status === 201) {
+        form.reset();
+        message('Merci ! Votre demande est bien arrivée. Je vous réponds sous 24 h.', 'ok');
+      } else if (reponse.status === 429) {
+        message('Trop d\'envois en peu de temps. Réessayez dans quelques minutes.', 'erreur');
+      } else if (reponse.status === 422) {
+        message('Un champ semble incorrect. Vérifiez l\'adresse mail et le lien du site.', 'erreur');
+      } else {
+        message('La demande n\'a pas pu être envoyée. Réessayez ou écrivez-moi directement par mail.', 'erreur');
+      }
+    } catch {
+      message('Pas de connexion au serveur. Réessayez ou écrivez-moi directement par mail.', 'erreur');
+    } finally {
+      if (bouton) bouton.disabled = false;
+    }
+  });
+</script>
+<style>
+  .demande { display: flex; flex-wrap: wrap; gap: 48px; padding-block: 72px; }
+  .intro { flex: 1 1 280px; display: flex; flex-direction: column; gap: 12px; }
+  .intro p { margin: 0; color: var(--texte-doux); }
+  .recap { font-weight: 700; color: var(--texte) !important; }
+  .formulaire { flex: 2 1 420px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .deux { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+  label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 700; }
+  .facultatif { font-weight: 400; color: var(--texte-doux); }
+  input, textarea {
+    font: inherit; font-weight: 400; font-size: 16px; color: var(--texte); background: #FFFFFF;
+    border: 1px solid var(--bordure); border-radius: 12px; padding: 12px 14px; min-height: 48px;
+  }
+  input:focus-visible, textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+  .piege { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+  .consentement { flex-direction: row; align-items: flex-start; gap: 10px; font-weight: 400; }
+  .consentement input { min-height: auto; width: 20px; height: 20px; margin-top: 2px; flex: none; }
+  .formulaire .bouton { align-self: flex-start; border: 0; cursor: pointer; }
+  .formulaire .bouton:disabled { opacity: .6; cursor: wait; }
+  .etat { margin: 0; min-height: 1.5em; }
+  .etat[data-type='ok'] { color: #2F6B3A; font-weight: 700; }
+  .etat[data-type='erreur'] { color: var(--accent); font-weight: 700; }
+</style>

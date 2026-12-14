@@ -1,0 +1,15 @@
+---
+import site from '../data/site.json';
+---
+<footer id="contact" class="pied">
+  <div class="conteneur interieur">
+    <span class="nom">{site.name}</span>
+    <span>Instagram et TikTok : {site.handle} · {site.email}</span>
+    <a href="/mentions-legales">Mentions légales</a>
+  </div>
+</footer>
+<style>
+  .pied { background: var(--fond-2); }
+  .interieur { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: center; padding-block: 32px; font-size: 14px; }
+  .nom { font-family: var(--titre); font-size: 22px; font-weight: 600; }
+</style>

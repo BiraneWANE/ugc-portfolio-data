@@ -1,0 +1,21 @@
+---
+import site from '../data/site.json';
+---
+<header class="conteneur entete">
+  <a class="logo" href="/">{site.name}</a>
+  <nav aria-label="Navigation principale">
+    <a href="#videos">Vidéos</a>
+    <a href="#methode">Méthode</a>
+    <a href="#tarifs">Tarifs</a>
+    <a href="#faq">FAQ</a>
+    <a class="bouton bouton-accent" href="#devis">Demander un devis</a>
+  </nav>
+</header>
+<style>
+  .entete { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; padding-block: 20px; }
+  .logo { font-family: var(--titre); font-size: 26px; font-weight: 600; color: var(--texte); text-decoration: none; }
+  nav { display: flex; flex-wrap: wrap; gap: 24px; align-items: center; }
+  nav a:not(.bouton) { color: var(--texte); text-decoration: none; }
+  nav a:not(.bouton):hover { text-decoration: underline; }
+  @media (max-width: 640px) { nav { gap: 14px; } }
+</style>

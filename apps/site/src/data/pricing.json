@@ -1,0 +1,57 @@
+{
+  "currency": "EUR",
+  "packSize": 3,
+  "packDiscount": 0.1,
+  "formats": [
+    {
+      "id": "organique",
+      "label": "Organique",
+      "price": 200,
+      "details": "Montage, voix off, 1 retouche, livrée en 5 jours"
+    },
+    {
+      "id": "publicite",
+      "label": "Publicité",
+      "price": 300,
+      "details": "Droits publicitaires 12 mois inclus",
+      "ads": true
+    },
+    {
+      "id": "sans-montage",
+      "label": "Sans montage",
+      "price": 250,
+      "details": "2 retouches, livrée en 7 jours, droits 12 mois"
+    }
+  ],
+  "options": [
+    {
+      "id": "script",
+      "label": "Création du script",
+      "price": 50
+    },
+    {
+      "id": "express",
+      "label": "Livraison rapide",
+      "price": 50,
+      "adsPrice": 90
+    },
+    {
+      "id": "sources",
+      "label": "Fichiers sources",
+      "price": 50,
+      "adsPrice": 60
+    },
+    {
+      "id": "retouche",
+      "label": "Retouche supplémentaire",
+      "price": 50
+    }
+  ],
+  "onQuote": [
+    {
+      "id": "enfants",
+      "label": "Enfants à l'image",
+      "note": "Prix à discuter selon que leur visage apparaît ou non."
+    }
+  ]
+}

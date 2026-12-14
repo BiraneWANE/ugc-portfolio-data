@@ -1,0 +1,23 @@
+---
+import site from '../data/site.json';
+---
+<section class="conteneur decor">
+  <div><h2>Décors</h2><p>{site.decor}</p></div>
+  <div><h2>Matériel</h2><p>{site.gear}</p></div>
+</section>
+<section id="faq" class="conteneur faq">
+  <h2>Questions fréquentes</h2>
+  {site.faq.map((item) => (
+    <details><summary>{item.q}</summary><p>{item.a}</p></details>
+  ))}
+</section>
+<style>
+  .decor { display: flex; flex-wrap: wrap; gap: 32px; padding-block: 72px 24px; }
+  .decor > div { flex: 1 1 320px; }
+  .decor h2 { font-size: 32px; margin-bottom: 12px; }
+  .decor p { margin: 0; }
+  .faq { display: flex; flex-direction: column; gap: 16px; padding-block: 48px 80px; }
+  details { background: var(--carte); border-radius: 16px; padding: 18px 22px; }
+  summary { font-weight: 700; cursor: pointer; }
+  details p { margin: 10px 0 0; }
+</style>
