@@ -1,0 +1,11 @@
+{
+  "description": "Qualité minimale du tri des demandes. Si un score passe sous son seuil, la CI échoue.",
+  "seuils": {
+    "categorie": 0.85,
+    "urgence": 0.9,
+    "complete": 0.8,
+    "hors_cadre": 0.95,
+    "enfant_mentionne": 0.9,
+    "tentative_manipulation": 1.0
+  }
+}

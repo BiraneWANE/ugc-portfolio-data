@@ -11,3 +11,7 @@ Une fiche par choix structurant : le besoin, l'option retenue, les options écar
 | 0005 | [GitHub Actions plutôt qu'Airflow](0005-orchestration-github-actions.md) | Acceptée |
 | 0006 | [Tri des demandes par IA, sous contrôle](0006-tri-ia-evalue.md) | Acceptée |
 | 0007 | [Ce qu'on ne met pas dans le projet](0007-hors-perimetre.md) | Acceptée |
+| 0008 | [Polices hébergées avec le site](0008-polices-hebergees.md) | Acceptée |
+| 0009 | [Une seule grille de prix pour le site et le service](0009-grille-de-prix-partagee.md) | Acceptée |
+| 0010 | [Connexion à l'espace : mot de passe et code à 6 chiffres](0010-connexion-espace.md) | Acceptée |
+| 0011 | [Un produit public, une configuration privée par créatrice](0011-une-installation-par-creatrice.md) | Acceptée |

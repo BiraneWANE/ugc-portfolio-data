@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Mon espace</title>
+  <link rel="stylesheet" href="espace.css" />
+</head>
+<body>
+  <main class="page">
+    <section id="ecran-connexion" class="carte" hidden>
+      <h1>Mon espace</h1>
+      <form id="form-connexion">
+        <label>Adresse mail<input name="email" type="email" required autocomplete="username" /></label>
+        <label>Mot de passe<input name="mot_de_passe" type="password" required autocomplete="current-password" /></label>
+        <label>Code à 6 chiffres<input name="code" inputmode="numeric" pattern="[0-9 ]{6,7}" required autocomplete="one-time-code" /></label>
+        <button type="submit">Se connecter</button>
+        <p class="etat" id="etat-connexion" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section id="ecran-espace" hidden>
+      <header class="entete">
+        <h1>Mon espace</h1>
+        <button type="button" id="deconnexion" class="discret">Se déconnecter</button>
+      </header>
+      <nav class="onglets" role="tablist">
+        <button type="button" role="tab" aria-selected="true" data-onglet="videos">Mes vidéos</button>
+        <button type="button" role="tab" aria-selected="false" data-onglet="demandes">Demandes</button>
+        <button type="button" role="tab" aria-selected="false" data-onglet="suivi">Suivi</button>
+      </nav>
+
+      <div id="onglet-videos">
+        <form id="form-video" class="carte">
+          <h2>Ajouter une vidéo</h2>
+          <label>Fichier vidéo<input name="fichier" type="file" accept="video/*" required /></label>
+          <label>Titre<input name="titre" required maxlength="120" placeholder="Routine du matin" /></label>
+          <label>Marque<input name="marque" maxlength="120" placeholder="Nom de la marque" /></label>
+          <label>Thème
+            <select name="theme" required></select>
+          </label>
+          <label>Contexte<input name="contexte" maxlength="200" placeholder="Face caméra, salle de bain" /></label>
+          <label class="case"><input type="checkbox" name="enfant_visible" /> Un enfant est reconnaissable</label>
+          <label class="case"><input type="checkbox" name="accord_parents" /> J'ai l'accord écrit des deux parents</label>
+          <button type="submit">Envoyer la vidéo</button>
+          <progress id="progression" max="100" value="0" hidden></progress>
+          <p class="etat" id="etat-video" role="status" aria-live="polite"></p>
+        </form>
+        <ul id="liste-videos" class="liste"></ul>
+      </div>
+
+      <div id="onglet-suivi" hidden>
+        <div id="chiffres" class="chiffres"></div>
+        <h2 class="sous-titre">Droits des vidéos livrées</h2>
+        <ul id="liste-droits" class="liste"></ul>
+      </div>
+
+      <div id="onglet-demandes" hidden>
+        <ul id="liste-demandes" class="liste"></ul>
+      </div>
+    </section>
+  </main>
+  <script src="espace.js" type="module"></script>
+</body>
+</html>

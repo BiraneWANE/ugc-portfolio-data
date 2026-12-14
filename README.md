@@ -4,6 +4,8 @@ Portfolio vidéo et outil de gestion pour une créatrice UGC (User Generated Con
 
 > Projet en construction (décembre 2026). La cliente est anonyme : toutes les données de ce dépôt sont factices.
 
+**État au 14 décembre 2026** : site portfolio statique (galerie filtrable, lecteur vidéo à la demande, calculateur de devis, formulaire de demande, FAQ, mentions légales) et service des demandes FastAPI (prix recalculé côté serveur, protections anti-abus, purge RGPD), testés automatiquement sur GitHub. Prochaines étapes : mise en ligne, espace de la créatrice, tri IA des demandes.
+
 ## Le problème
 
 Une créatrice UGC vend des vidéos courtes aux marques. Elle a besoin de trois choses que les portfolios existants (pages Canva, mini-sites) ne donnent pas ensemble :
@@ -40,14 +42,23 @@ Chaque choix est expliqué dans [docs/decisions](docs/decisions/), avec les opti
 ## Organisation du dépôt
 
 ```
-apps/site        site portfolio (Astro)
-apps/api         service FastAPI : espace créatrice, briefs, événements
-pipelines/video  traitement des vidéos
-data             modèles de données et transformations
-infra            configuration par cliente
-tests            tests de bout en bout
+apps/site        site portfolio (Astro) : voir apps/site/README.md pour le lancer
+apps/api         service des demandes et espace de la créatrice (FastAPI) : voir apps/api/README.md
+clientes/demo    configuration d'une créatrice fictive (démonstration)
+infra            installation par créatrice : script de configuration, modèle de dépôt privé
+data             cas de référence des devis, jeu d'évaluation du tri par l'IA
 docs/decisions   fiches de décision
+docs/securite    modèle de menaces
+docs/rgpd        registre des traitements
 ```
+
+## Démarrage rapide
+
+```
+cd apps/site && npm install && npm run dev          # site sur http://localhost:4321
+cd apps/api && pip install -r requirements-dev.txt && pytest && uvicorn app.main:app --reload
+```
+
 
 ## Principes
 

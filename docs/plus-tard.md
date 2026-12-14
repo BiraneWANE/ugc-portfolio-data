@@ -2,4 +2,4 @@
 
 Idées notées pendant le projet, à traiter après la livraison. Rien ici n'entre dans le planning en cours.
 
-- (vide pour l'instant)
+- Connexion par clé d'accès (passkeys) pour l'espace de la créatrice, en plus du code à 6 chiffres.

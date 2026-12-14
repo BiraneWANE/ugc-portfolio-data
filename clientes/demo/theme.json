@@ -1,0 +1,17 @@
+{
+  "description": "Couleurs de la charte. Toutes les valeurs sont des couleurs CSS.",
+  "couleurs": {
+    "fond": "#F4EDE4",
+    "fond-2": "#EADFD2",
+    "carte": "#FBF7F2",
+    "vignette": "#E6D9CA",
+    "texte": "#3B2A20",
+    "texte-doux": "#5E4A3C",
+    "bordure": "#C9B8A6",
+    "accent": "#A44A28",
+    "accent-fonce": "#7E3519",
+    "sur-titre": "#8A3D20",
+    "clair-sur-fonce": "#D9CBBB",
+    "ligne-sur-fonce": "#5C4636"
+  }
+}

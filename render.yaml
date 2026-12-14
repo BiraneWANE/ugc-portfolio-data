@@ -1,0 +1,53 @@
+# Description du service pour Render (région Europe). Les valeurs secrètes ne sont jamais ici :
+# elles se saisissent dans le tableau de bord Render (sync: false).
+services:
+  - type: web
+    name: ugc-api
+    runtime: docker
+    region: frankfurt
+    plan: starter
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: .
+    healthCheckPath: /sante
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: ADMIN_TOKEN
+        sync: false
+      - key: TURNSTILE_SECRET_KEY
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: BUNNY_API_KEY
+        sync: false
+      - key: BUNNY_LIBRARY_ID
+        sync: false
+      - key: BUNNY_CDN_HOSTNAME
+        sync: false
+      - key: DEPLOY_HOOK_URL
+        sync: false
+      - key: LLM_API_KEY
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: NOTIFY_FROM
+        sync: false
+      - key: NOTIFY_TO
+        sync: false
+      - key: ESPACE_URL
+        sync: false
+      - key: DEVIS_NOM
+        sync: false
+      - key: DEVIS_SIREN
+        sync: false
+      - key: DEVIS_ADRESSE
+        sync: false
+      - key: DEVIS_EMAIL
+        sync: false
+      - key: RETENTION_DAYS
+        value: "1095"

@@ -1,0 +1,15 @@
+{
+  "description": "Cas de référence du calcul des devis. Lus par les tests du site (JavaScript) et du service (Python) : les deux calculs doivent donner exactement les mêmes montants.",
+  "cases": [
+    { "name": "1 vidéo organique", "selection": { "format": "organique", "quantity": 1 }, "total": 200 },
+    { "name": "1 vidéo publicité", "selection": { "format": "publicite", "quantity": 1 }, "total": 300 },
+    { "name": "pack de 3 organiques", "selection": { "format": "organique", "quantity": 3 }, "total": 540 },
+    { "name": "pack de 3 publicités", "selection": { "format": "publicite", "quantity": 3 }, "total": 810 },
+    { "name": "pack de 3 sans montage", "selection": { "format": "sans-montage", "quantity": 3 }, "total": 675 },
+    { "name": "toutes options en organique", "selection": { "format": "organique", "quantity": 1, "options": ["script", "express", "sources", "retouche"] }, "total": 400 },
+    { "name": "toutes options en publicité", "selection": { "format": "publicite", "quantity": 1, "options": ["script", "express", "sources", "retouche"] }, "total": 550 },
+    { "name": "pack publicité et livraison rapide", "selection": { "format": "publicite", "quantity": 3, "options": ["express"] }, "total": 900 },
+    { "name": "enfants à l'image sans changement de prix", "selection": { "format": "organique", "quantity": 1, "onQuote": ["enfants"] }, "total": 200, "onQuoteCount": 1 },
+    { "name": "quantité hors pack ramenée à 1", "selection": { "format": "organique", "quantity": 7 }, "total": 200 }
+  ]
+}

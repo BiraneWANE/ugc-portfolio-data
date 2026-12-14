@@ -1,0 +1,28 @@
+# Site de [nom de la créatrice]
+
+Dépôt **privé** propre à une créatrice. Il ne contient que sa configuration ; le code vient du produit
+`ugc-portfolio-data`, récupéré à chaque construction.
+
+| Fichier | Contenu |
+| --- | --- |
+| `config/site.json` | Nom, textes, thèmes, exemples de vidéos, méthode, FAQ |
+| `config/pricing.json` | Grille de prix |
+| `config/theme.json` | Couleurs de la charte |
+| `build.sh` | Construction du site (appelée par Cloudflare Pages) |
+
+## Mise en place (une fois)
+1. Créer un dépôt privé avec ces fichiers.
+2. Dans Cloudflare Pages : *Create a project* > relier ce dépôt.
+   - Commande de construction : `bash build.sh`
+   - Dossier de sortie : `dist`
+   - Variables : `NODE_VERSION=22`, `PUBLIC_API_URL` (adresse du service sur Render), `PUBLIC_TURNSTILE_SITE_KEY`, et `PRODUCT_TOKEN` (secret) tant que le produit est privé.
+3. Dans Cloudflare Pages : *Settings > Builds > Deploy hooks* : créer une adresse et la mettre dans `DEPLOY_HOOK_URL` du service Render, pour que le site se reconstruise quand la créatrice publie une vidéo.
+4. Relier le nom de domaine de la créatrice dans *Custom domains*.
+
+## Service des demandes
+Une installation Render par créatrice, à partir du produit. Ses réglages propres sont des variables
+d'environnement : `PRICING_JSON` (contenu de config/pricing.json), `THEMES_JSON` (les thèmes de config/site.json),
+`DEVIS_*`, `NOTIFY_TO`, etc. Voir `.env.example` dans le produit.
+
+## Vérifier avant de modifier les prix
+`node produit/infra/appliquer-cliente.mjs config` vérifie la configuration et refuse un fichier incomplet.

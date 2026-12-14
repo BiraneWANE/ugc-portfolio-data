@@ -1,0 +1,10 @@
+.git
+**/node_modules
+**/dist
+**/.astro
+**/__pycache__
+**/.pytest_cache
+**/*.db
+.env
+*.pdf
+*.tar.gz

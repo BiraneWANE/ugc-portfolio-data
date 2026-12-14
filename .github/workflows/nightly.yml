@@ -1,0 +1,28 @@
+# Chaque nuit : suppression des demandes anciennes (RGPD).
+# Nécessite le secret DATABASE_URL dans les réglages du dépôt (Settings > Secrets and variables > Actions).
+name: nightly
+
+on:
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  purge:
+    runs-on: ubuntu-latest
+    if: ${{ vars.PURGE_ENABLED == 'true' }}
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python -m app.purge
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
