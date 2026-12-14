@@ -26,7 +26,7 @@ jobs:
           if git grep -I -i -n -E "$TERMES" -- . ':!*.lock' ':!package-lock.json'; then echo "Terme interdit trouvé."; exit 1; fi
           if git log -p --all | grep -i -E -q "$TERMES"; then echo "Terme interdit trouvé dans l'historique."; exit 1; fi
           echo "Aucun terme interdit."
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - name: Configuration de démonstration valide
@@ -39,7 +39,7 @@ jobs:
         working-directory: apps/site
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
