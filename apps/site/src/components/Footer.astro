@@ -1,20 +1,18 @@
 ---
 import site from '../data/site.json';
-// Liens cliquables vers les comptes, tirés du pseudo (ex. « @sabrinamw.ugc »).
-const pseudo = (site.handle ?? '').replace(/^@/, '');
+// Liens cliquables vers les comptes. Par défaut le même pseudo partout (« handle ») ;
+// « instagram » ou « tiktok » dans site.json permettent un pseudo différent par réseau.
+const sans = (p) => (p ?? '').replace(/^@/, '');
+const insta = sans(site.instagram ?? site.handle);
+const tiktok = sans(site.tiktok ?? site.handle);
 ---
 <footer id="contact" class="pied">
   <div class="conteneur interieur">
     <span class="nom">{site.name}</span>
     <span>
-      {pseudo && (
-        <>
-          <a href={`https://www.instagram.com/${pseudo}/`} rel="noopener" target="_blank">Instagram</a>
-          {' · '}
-          <a href={`https://www.tiktok.com/@${pseudo}`} rel="noopener" target="_blank">TikTok</a>
-          {' : '}{site.handle}
-        </>
-      )}
+      {insta && <a href={`https://www.instagram.com/${insta}/`} rel="noopener" target="_blank">Instagram @{insta}</a>}
+      {insta && tiktok && ' · '}
+      {tiktok && <a href={`https://www.tiktok.com/@${tiktok}`} rel="noopener" target="_blank">TikTok @{tiktok}</a>}
       {site.email && !site.email.startsWith('[') && <> · <a href={`mailto:${site.email}`}>{site.email}</a></>}
     </span>
     <a href="/mentions-legales">Mentions légales</a>
