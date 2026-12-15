@@ -5,14 +5,19 @@ import site from '../data/site.json';
 const sans = (p) => (p ?? '').replace(/^@/, '');
 const insta = sans(site.instagram ?? site.handle);
 const tiktok = sans(site.tiktok ?? site.handle);
+// « liens » dans site.json remplace la liste par défaut : [{ "label": "...", "url": "https://..." }].
+const liens = Array.isArray(site.liens) && site.liens.length > 0
+  ? site.liens.filter((l) => l?.label && /^https:\/\//.test(l.url ?? ''))
+  : [
+      ...(insta ? [{ label: `Instagram @${insta}`, url: `https://www.instagram.com/${insta}/` }] : []),
+      ...(tiktok ? [{ label: `TikTok @${tiktok}`, url: `https://www.tiktok.com/@${tiktok}` }] : []),
+    ];
 ---
 <footer id="contact" class="pied">
   <div class="conteneur interieur">
     <span class="nom">{site.name}</span>
     <span>
-      {insta && <a href={`https://www.instagram.com/${insta}/`} rel="noopener" target="_blank">Instagram @{insta}</a>}
-      {insta && tiktok && ' · '}
-      {tiktok && <a href={`https://www.tiktok.com/@${tiktok}`} rel="noopener" target="_blank">TikTok @{tiktok}</a>}
+      {liens.map((l, i) => <>{i > 0 && ' · '}<a href={l.url} rel="noopener" target="_blank">{l.label}</a></>)}
       {site.email && !site.email.startsWith('[') && <> · <a href={`mailto:${site.email}`}>{site.email}</a></>}
     </span>
     <a href="/mentions-legales">Mentions légales</a>
