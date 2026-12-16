@@ -1,6 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
 import site from '../data/site.json';
+// Coordonnées légales de la créatrice, dans site.json :
+// "editrice": { "nom": "...", "statut": "Entrepreneur individuel", "siren": "...", "adresse": "..." }
+const e = site.editrice;
 ---
 <Base title={`Mentions légales, ${site.name}`}>
   <main class="conteneur texte-legal">
@@ -8,7 +11,14 @@ import site from '../data/site.json';
     <h1>Mentions légales</h1>
 
     <h2>Éditrice du site</h2>
-    <p>[Nom, statut et numéro SIREN à compléter], [adresse de domiciliation].<br />Contact : {site.email}</p>
+    {e ? (
+      <p>{e.nom}, {e.statut}, SIREN {e.siren}.<br />
+      Adresse : {e.adresse}.<br />
+      Directrice de la publication : {e.nom}.<br />
+      Contact : {site.email}</p>
+    ) : (
+      <p>[Nom, statut et numéro SIREN à compléter], [adresse de domiciliation].<br />Contact : {site.email}</p>
+    )}
 
     <h2>Hébergement</h2>
     <p>Site : Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, États-Unis.<br />
