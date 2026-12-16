@@ -1,0 +1,16 @@
+---
+// Affiche un texte de site.json. S'il contient « {ans depuis AAAA} », le nombre est calculé
+// à la construction du site, puis recalculé dans le navigateur du visiteur : il change donc
+// tout seul chaque 1er janvier, même si le site n'a pas été reconstruit.
+import { contientAnnees, remplirAnnees } from '../lib/annees.js';
+interface Props { texte: string }
+const { texte } = Astro.props;
+const dynamique = contientAnnees(texte);
+---
+{dynamique ? <span data-modele-annees={texte}>{remplirAnnees(texte)}</span> : texte}
+<script>
+  import { remplirAnnees } from '../lib/annees.js';
+  for (const el of document.querySelectorAll<HTMLElement>('[data-modele-annees]')) {
+    el.textContent = remplirAnnees(el.dataset.modeleAnnees ?? '');
+  }
+</script>

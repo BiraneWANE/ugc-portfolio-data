@@ -1,10 +1,11 @@
 ---
 import site from '../data/site.json';
+import Texte from './Texte.astro';
 ---
 <section class="bande" aria-label="Chiffres clés">
   <div class="conteneur grille">
     {site.stats.map((s) => (
-      <div><p class="valeur">{s.value}</p><p class="libelle">{s.label}</p></div>
+      <div><p class="valeur"><Texte texte={s.value} /></p><p class="libelle"><Texte texte={s.label} /></p></div>
     ))}
     <div>
       <p class="sur-titre">Ils m'ont fait confiance</p>

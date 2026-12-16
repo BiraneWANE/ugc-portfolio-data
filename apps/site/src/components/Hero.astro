@@ -1,5 +1,6 @@
 ---
 import site from '../data/site.json';
+import Texte from './Texte.astro';
 // Petit texte au-dessus du titre : personnalisable, sinon « Créatrice UGC à <ville> ».
 const surTitre = site.surTitre ?? `Créatrice UGC à ${site.city}`;
 // Vidéo de présentation : le bloc n'apparaît que si une adresse de vidéo est renseignée.
@@ -7,7 +8,7 @@ const videoPresentation = site.videoPresentation;
 ---
 <section class="conteneur hero">
   <div class="texte">
-    <p class="sur-titre">{surTitre}</p>
+    <p class="sur-titre"><Texte texte={surTitre} /></p>
     <h1>{site.tagline}</h1>
     <p class="intro">{site.intro}</p>
     <ul class="themes" aria-label="Thèmes">

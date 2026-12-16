@@ -6,6 +6,8 @@ Dépôt **privé** propre à une créatrice. Il ne contient que sa configuration
 | Fichier | Contenu |
 | --- | --- |
 | `config/site.json` | Nom, textes, thèmes, exemples de vidéos, méthode, FAQ |
+
+Dans les textes de `site.json`, `{ans depuis 2017}` affiche le nombre d'années écoulées depuis 2017 (9 en 2026, 10 en 2027) : il change tout seul chaque 1er janvier, sans reconstruire le site.
 | `config/pricing.json` | Grille de prix |
 | `config/theme.json` | Couleurs de la charte |
 | `build.sh` | Construction du site (appelée par Cloudflare Pages) |
