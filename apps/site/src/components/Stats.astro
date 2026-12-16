@@ -27,10 +27,10 @@ const duree = `${Math.max(20, avecLogo.length * 2.5)}s`;
       <div class="defile" style={`--duree-defile: ${duree}`} role="region" aria-label="Marques avec qui j'ai travaillé">
         <ul class="piste">
           {avecLogo.map((m) => (
-            <li><img src={`/logos/${m.logo}`} alt={m.nom} title={m.nom} loading="lazy" decoding="async" /></li>
+            <li><img src={`/logos/${m.logo}`} alt={m.nom} title={m.nom} decoding="async" /></li>
           ))}
           {avecLogo.map((m) => (
-            <li aria-hidden="true"><img src={`/logos/${m.logo}`} alt="" loading="lazy" decoding="async" /></li>
+            <li aria-hidden="true"><img src={`/logos/${m.logo}`} alt="" decoding="async" /></li>
           ))}
         </ul>
       </div>
@@ -49,13 +49,14 @@ const duree = `${Math.max(20, avecLogo.length * 2.5)}s`;
   .defile { overflow: hidden; margin-top: 14px;
     mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
   .piste { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; width: max-content;
-    animation: defiler var(--duree-defile, 40s) linear infinite; }
+    animation: defiler var(--duree-defile, 40s) linear infinite; will-change: transform; backface-visibility: hidden; }
   .piste li { flex: none; padding: 0 28px; }
-  .defile:hover .piste { animation-play-state: paused; }
+  /* Pause au survol seulement avec une souris : sur téléphone, un simple toucher bloquait le défilement. */
+  @media (hover: hover) and (pointer: fine) { .defile:hover .piste { animation-play-state: paused; } }
   .piste img { display: block; height: 40px; width: auto; max-width: 140px; object-fit: contain;
     filter: grayscale(1); opacity: 0.7; transition: filter 0.2s, opacity 0.2s; }
   .piste li:hover img { filter: none; opacity: 1; }
-  @keyframes defiler { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  @keyframes defiler { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
   /* Sur téléphone les logos sont plus petits : on accélère pour garder la même impression de vitesse. */
   @media (max-width: 600px) { .piste li { padding: 0 18px; } .piste img { height: 30px; max-width: 110px; }
     .piste { animation-duration: calc(var(--duree-defile, 40s) * 0.5); } }
