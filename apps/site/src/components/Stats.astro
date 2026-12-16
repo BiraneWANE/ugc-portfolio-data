@@ -6,6 +6,8 @@ const chiffres = chiffresReels(site.stats);
 const marques = marquesReelles(site.brands, site.afficherMarques);
 const avecLogo = marques.filter((m) => m.logo);
 const sansLogo = marques.filter((m) => !m.logo);
+// Vitesse constante : environ 2,5 secondes par logo, quel que soit leur nombre.
+const duree = `${Math.max(20, avecLogo.length * 2.5)}s`;
 ---
 <section class="bande" aria-label="Chiffres clés">
   <div class="conteneur grille">
@@ -20,13 +22,18 @@ const sansLogo = marques.filter((m) => !m.logo);
     )}
   </div>
   {avecLogo.length > 0 && (
-    <div class="conteneur confiance">
-      <p class="sur-titre">Ils m'ont fait confiance</p>
-      <ul class="logos">
-        {avecLogo.map((m) => (
-          <li><img src={`/logos/${m.logo}`} alt={m.nom} title={m.nom} loading="lazy" decoding="async" /></li>
-        ))}
-      </ul>
+    <div class="confiance">
+      <p class="sur-titre conteneur">Ils m'ont fait confiance</p>
+      <div class="defile" style={`--duree-defile: ${duree}`} role="region" aria-label="Marques avec qui j'ai travaillé">
+        <ul class="piste">
+          {avecLogo.map((m) => (
+            <li><img src={`/logos/${m.logo}`} alt={m.nom} title={m.nom} loading="lazy" decoding="async" /></li>
+          ))}
+          {avecLogo.map((m) => (
+            <li aria-hidden="true"><img src={`/logos/${m.logo}`} alt="" loading="lazy" decoding="async" /></li>
+          ))}
+        </ul>
+      </div>
     </div>
   )}
 </section>
@@ -36,9 +43,24 @@ const sansLogo = marques.filter((m) => !m.logo);
   .valeur { margin: 0; font-family: var(--titre); font-size: 36px; font-weight: 600; }
   .libelle { margin: 0; font-size: 14px; color: var(--texte-doux); }
   .marques { margin: 6px 0 0; }
+  /* Bandeau qui défile de droite à gauche, en boucle : la liste est écrite deux fois,
+     l'animation la décale d'une moitié puis recommence (sans script : la page reste conforme à la CSP). */
   .confiance { padding-bottom: 32px; text-align: center; }
-  .logos { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 20px 36px; justify-content: center; align-items: center; }
-  .logos img { display: block; height: 36px; width: auto; max-width: 120px; object-fit: contain; filter: grayscale(1); opacity: 0.75; transition: filter 0.2s, opacity 0.2s; }
-  .logos li:hover img { filter: none; opacity: 1; }
-  @media (max-width: 600px) { .logos { gap: 16px 24px; } .logos img { height: 28px; max-width: 110px; } }
+  .defile { overflow: hidden; margin-top: 14px;
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+  .piste { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; width: max-content;
+    animation: defiler var(--duree-defile, 40s) linear infinite; }
+  .piste li { flex: none; padding: 0 28px; }
+  .defile:hover .piste { animation-play-state: paused; }
+  .piste img { display: block; height: 40px; width: auto; max-width: 140px; object-fit: contain;
+    filter: grayscale(1); opacity: 0.7; transition: filter 0.2s, opacity 0.2s; }
+  .piste li:hover img { filter: none; opacity: 1; }
+  @keyframes defiler { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  @media (max-width: 600px) { .piste li { padding: 0 18px; } .piste img { height: 30px; max-width: 110px; } }
+  /* Personnes sensibles aux animations (réglage du téléphone) : logos fixes, sur plusieurs lignes. */
+  @media (prefers-reduced-motion: reduce) {
+    .defile { mask-image: none; }
+    .piste { animation: none; width: auto; flex-wrap: wrap; justify-content: center; row-gap: 16px; }
+    .piste li[aria-hidden='true'] { display: none; }
+  }
 </style>
