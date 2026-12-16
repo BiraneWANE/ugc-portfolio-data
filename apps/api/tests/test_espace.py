@@ -177,3 +177,33 @@ def test_reinitialiser_compte(client, compte, settings, monkeypatch):
     neuf = client.post("/admin/connexion", json={"email": email, "mot_de_passe": "nouveau-mot-de-passe-456",
                                                  "code": totp_code(nouvelle_cle)})
     assert neuf.status_code == 204
+
+
+def test_echec_suppression_bunny_garde_la_fiche(client, compte):
+    import httpx
+
+    connecter(client, compte)
+    client.app.state.bunny_create = lambda cfg, title: "vid-panne"
+
+    def panne(cfg, vid):
+        raise httpx.ConnectError("Bunny injoignable")
+    client.app.state.bunny_delete = panne
+    client.post("/admin/videos", json={"titre": "Essai", "theme": "beaute"}, headers=ESPACE)
+    r = client.delete("/admin/videos/vid-panne", headers=ESPACE)
+    assert r.status_code == 502 and "Réessayez" in r.json()["detail"]
+    assert [v["id"] for v in client.get("/admin/videos", headers=ESPACE).json()] == ["vid-panne"]
+
+
+def test_suppression_bunny_verifie_la_reponse():
+    import httpx
+    import pytest
+    from app import bunny
+
+    cfg = bunny.BunnyConfig(library_id="1", api_key="k", cdn_hostname="x")
+    for code, ok in ((200, True), (404, True), (401, False)):
+        client = httpx.Client(transport=httpx.MockTransport(lambda req, c=code: httpx.Response(c)))
+        if ok:
+            bunny.delete_video(cfg, "v", client)
+        else:
+            with pytest.raises(httpx.HTTPStatusError):
+                bunny.delete_video(cfg, "v", client)

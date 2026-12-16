@@ -45,7 +45,9 @@ def delete_video(cfg: BunnyConfig, video_id: str, client: httpx.Client | None = 
     owns = client is None
     client = client or httpx.Client(timeout=15)
     try:
-        client.delete(f"{API}/library/{cfg.library_id}/videos/{video_id}", headers={"AccessKey": cfg.api_key})
+        r = client.delete(f"{API}/library/{cfg.library_id}/videos/{video_id}", headers={"AccessKey": cfg.api_key})
+        if r.status_code != 404:  # 404 : déjà supprimée chez Bunny, rien à faire
+            r.raise_for_status()
     finally:
         if owns:
             client.close()

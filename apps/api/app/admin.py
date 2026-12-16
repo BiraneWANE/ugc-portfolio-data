@@ -211,7 +211,12 @@ def supprimer_video(video_id: str, request: Request, _: Acteur = Depends(current
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Vidéo introuvable.")
     cfg = bunny_cfg(request)
     if cfg.configured:
-        request.app.state.bunny_delete(cfg, video_id)
+        try:
+            request.app.state.bunny_delete(cfg, video_id)
+        except httpx.HTTPError as erreur:
+            # On garde la fiche : sinon le fichier resterait chez Bunny sans plus aucun moyen de le retrouver.
+            raise HTTPException(status.HTTP_502_BAD_GATEWAY,
+                                "La vidéo n'a pas pu être supprimée chez Bunny. Réessayez dans quelques minutes.") from erreur
     etait_publiee = video.publiee
     db.delete(video)
     db.commit()
