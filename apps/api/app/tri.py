@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import re
 import time
 from dataclasses import dataclass
@@ -21,7 +22,10 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from .config import lire_reglage
 
+log = logging.getLogger("ugc.tri")
+
 PROMPT_VERSION = "tri_v1"
+PAUSE_ENTRE_ESSAIS = 2.0  # secondes : laisse passer une surcharge passagère du service
 PROMPT = (Path(__file__).parent / "prompts" / f"{PROMPT_VERSION}.md").read_text(encoding="utf-8")
 
 Categorie = Literal["beaute", "maison", "food", "lifestyle", "famille", "autre"]
@@ -133,7 +137,20 @@ def _extraire_json(texte: str) -> dict:
     return json.loads(texte[debut:fin + 1])
 
 
-def trier(message: str, fmt: str, options: list[str], moteur: tuple[str, Moteur] | None) -> TriTrace:
+def est_repli(tri_moteur: str | None) -> bool:
+    """Vrai si la demande n'a pas (encore) été triée par le modèle : à retenter plus tard."""
+    return tri_moteur is None or tri_moteur.startswith("regles (repli")
+
+
+def _raison(erreur: Exception) -> str:
+    """Cause d'un échec, sans aucun contenu de la demande (journaux sans données personnelles)."""
+    if isinstance(erreur, httpx.HTTPStatusError):
+        return f"HTTP {erreur.response.status_code}"
+    return type(erreur).__name__
+
+
+def trier(message: str, fmt: str, options: list[str], moteur: tuple[str, Moteur] | None,
+          pause: float = PAUSE_ENTRE_ESSAIS) -> TriTrace:
     regles = tri_par_regles(message)
     if moteur is None:
         return TriTrace(regles, "regles", "regles_v1", 0, 0, 0)
@@ -141,7 +158,10 @@ def trier(message: str, fmt: str, options: list[str], moteur: tuple[str, Moteur]
     texte = texte_pour_modele(message, fmt, options)
     entree = sortie = 0
     debut = time.monotonic()
-    for _ in range(2):  # une seconde chance si la réponse n'est pas valide
+    raisons: list[str] = []
+    for essai in range(2):  # une seconde chance si la réponse n'est pas valide ou le service saturé
+        if essai and pause:
+            time.sleep(pause)
         try:
             reponse, e, s = appeler(PROMPT, texte)
             entree, sortie = entree + e, sortie + s
@@ -149,7 +169,9 @@ def trier(message: str, fmt: str, options: list[str], moteur: tuple[str, Moteur]
             if regles.tentative_manipulation and not resultat.tentative_manipulation:
                 resultat = resultat.model_copy(update={"tentative_manipulation": True, "complete": False})
             return TriTrace(resultat, nom, PROMPT_VERSION, entree, sortie, int((time.monotonic() - debut) * 1000))
-        except (ValueError, ValidationError, httpx.HTTPError):
+        except (ValueError, ValidationError, httpx.HTTPError) as erreur:
+            raisons.append(_raison(erreur))
             continue
+    log.warning("tri par le modèle impossible, repli sur les règles (%s)", ", ".join(raisons))
     # Modèle indisponible ou réponses invalides : on retombe sur les règles, sans bloquer la demande.
     return TriTrace(regles, f"regles (repli après {nom})", "regles_v1", entree, sortie, int((time.monotonic() - debut) * 1000))

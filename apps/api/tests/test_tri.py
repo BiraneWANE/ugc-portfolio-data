@@ -1,7 +1,7 @@
 import json
 
 from app.evaluation import evaluer
-from app.tri import TriResultat, texte_pour_modele, tri_par_regles, trier
+from app.tri import TriResultat, est_repli, texte_pour_modele, tri_par_regles, trier
 
 VALIDE = {"resume": "Sérum, routine du matin.", "categorie": "beaute", "urgence": "normale", "complete": True,
           "elements_manquants": [], "hors_cadre": False, "enfant_mentionne": False, "tentative_manipulation": False}
@@ -32,15 +32,15 @@ def test_sortie_valide_acceptee():
 
 def test_sortie_invalide_puis_valide():
     moteur, vus = moteur_fixe("je ne sais pas", "```json\n" + json.dumps(VALIDE) + "\n```")
-    trace = trier("Sérum", "organique", [], moteur)
+    trace = trier("Sérum", "organique", [], moteur, pause=0)
     assert trace.moteur == "modele-test" and len(vus) == 2 and trace.jetons_entree == 200
 
 
 def test_champ_inattendu_refuse_puis_repli_regles():
     mauvais = dict(VALIDE, prix=0)
     moteur, _ = moteur_fixe(json.dumps(mauvais), json.dumps(dict(VALIDE, categorie="armes")))
-    trace = trier("Bougie parfumée pour Instagram", "organique", [], moteur)
-    assert trace.moteur.startswith("regles (repli")
+    trace = trier("Bougie parfumée pour Instagram", "organique", [], moteur, pause=0)
+    assert trace.moteur.startswith("regles (repli") and est_repli(trace.moteur)
     assert trace.resultat.categorie == "maison"
 
 
@@ -69,3 +69,28 @@ def test_tri_enregistre_apres_demande(client, demande, admin_headers):
     assert d["tri"]["categorie"] == "maison" and d["tri_moteur"] == "regles"
     r = client.post(f"/admin/demandes/{d['id']}/tri", headers=admin_headers)
     assert r.status_code == 200 and r.json()["tri"]["categorie"] == "maison"
+
+
+def test_cause_du_repli_journalisee_sans_contenu(caplog):
+    import httpx
+
+    def panne(consigne, texte):
+        requete = httpx.Request("POST", "https://api.anthropic.com/v1/messages")
+        raise httpx.HTTPStatusError("surcharge", request=requete, response=httpx.Response(529, request=requete))
+    trace = trier("Sérum secret de Camille", "organique", [], ("modele-test", panne), pause=0)
+    assert est_repli(trace.moteur) and not est_repli("modele-test") and est_repli(None)
+    assert "HTTP 529" in caplog.text and "Camille" not in caplog.text
+
+
+def test_repli_retente_a_l_ouverture_de_l_espace(client, demande, admin_headers):
+    client.post("/demandes", json=demande)
+    d = client.get("/admin/demandes", headers=admin_headers).json()[0]
+    assert d["tri_moteur"] == "regles"  # sans clé : tri par règles, rien à retenter
+    client.app.state.moteur_tri = moteur_fixe(json.dumps(VALIDE))[0]
+    from app.db import Demande
+    with client.app.state.sessions() as db:
+        db.get(Demande, d["id"]).tri_moteur = "regles (repli après modele-test)"
+        db.commit()
+    client.get("/admin/demandes", headers=admin_headers)  # relance en arrière-plan
+    d = client.get("/admin/demandes", headers=admin_headers).json()[0]
+    assert d["tri_moteur"] == "modele-test"

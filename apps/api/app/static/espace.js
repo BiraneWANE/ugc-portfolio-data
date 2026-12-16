@@ -194,6 +194,17 @@ async function chargerDemandes() {
       if (t.tentative_manipulation) ajouter('Texte suspect : prudence', 'badge alerte');
       li.append(element('span', { class: 'meta' }, 'Proposition de tri (à vérifier) :'), badges);
     }
+    if (!d.tri_moteur || d.tri_moteur.startsWith('regles (repli')) {
+      // L'IA n'a pas pu trier (service saturé) : tri simple par mots-clés, à refaire.
+      const relancer = element('button', { type: 'button', class: 'discret' }, 'Relancer le tri par l\'IA');
+      relancer.addEventListener('click', async () => {
+        relancer.disabled = true;
+        relancer.textContent = 'Tri en cours…';
+        try { await api(`/demandes/${d.id}/tri`, { method: 'POST' }); chargerDemandes(); }
+        catch (err) { relancer.disabled = false; relancer.textContent = 'Relancer le tri par l\'IA'; alerte(li, err.message); }
+      });
+      li.append(element('span', { class: 'meta' }, 'Tri fait sans l\'IA (service indisponible à ce moment-là).'), relancer);
+    }
     const choix = element('select', { 'aria-label': 'Statut de la demande' });
     for (const [valeur, libelle] of Object.entries(STATUTS)) {
       const opt = element('option', { value: valeur }, libelle);
@@ -210,7 +221,13 @@ async function chargerDemandes() {
       try { await api(`/demandes/${d.id}/livraison`, { method: 'POST', body: { livree_le: aujourdhui } }); chargerDemandes(); }
       catch (err) { alerte(li, err.message); }
     });
-    actions.append(lienDevis, repondre, livrer);
+    const effacer = element('button', { type: 'button', class: 'discret' }, 'Supprimer');
+    effacer.addEventListener('click', async () => {
+      if (!confirm(`Supprimer définitivement la demande de « ${d.marque} » ? (demande de test, ou marque qui demande l'effacement de ses données)`)) return;
+      try { await api(`/demandes/${d.id}`, { method: 'DELETE' }); chargerDemandes(); chargerSuivi(); }
+      catch (err) { alerte(li, err.message); }
+    });
+    actions.append(lienDevis, repondre, livrer, effacer);
     li.append(choix, actions);
     liste.append(li);
   }

@@ -18,7 +18,7 @@ const turnstileKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
       <label>Adresse mail<input name="email" type="email" required maxlength="254" autocomplete="email" /></label>
       <label><span>Site de la marque <span class="facultatif">(facultatif)</span></span><input name="site_marque" type="url" maxlength="300" placeholder="https://" /></label>
     </div>
-    <label>Votre projet<textarea name="message" required minlength="10" maxlength="3000" rows="5" placeholder="Produit, idée de vidéo, date souhaitée…"></textarea></label>
+    <label>Votre projet<textarea name="message" required minlength="10" maxlength="3000" rows="5" placeholder="Produit, idée de vidéo, date souhaitée…" aria-describedby="aide-projet"></textarea><span id="aide-projet" class="aide">10 caractères minimum : le produit, l'idée de vidéo et où elle sera publiée.</span></label>
     <label class="piege" aria-hidden="true">Ne pas remplir<input name="pseudo" tabindex="-1" autocomplete="off" /></label>
     {turnstileKey && <div class="cf-turnstile" data-sitekey={turnstileKey} data-language="fr"></div>}
     <label class="consentement">
@@ -123,6 +123,7 @@ const turnstileKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
   .deux { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
   label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 700; }
   .facultatif { font-weight: 400; color: var(--texte-doux); }
+  .aide { font-size: 13px; font-weight: 400; color: var(--texte-doux); }
   input, textarea {
     font: inherit; font-weight: 400; font-size: 16px; color: var(--texte); background: #FFFFFF;
     border: 1px solid var(--bordure); border-radius: 12px; padding: 12px 14px; min-height: 48px;

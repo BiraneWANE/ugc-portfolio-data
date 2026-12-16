@@ -32,14 +32,16 @@ class SmtpConfig:
         return bool(self.host and self.sender and self.recipient)
 
 
-def build_message(cfg: SmtpConfig, marque: str, formule: str, total: int, sur_devis: bool) -> EmailMessage:
+def build_message(cfg: SmtpConfig, marque: str, formule: str, total: int, sur_devis: bool,
+                  reperes: str = "") -> EmailMessage:
     msg = EmailMessage()
     msg["Subject"] = f"Nouvelle demande : {marque}"
     msg["From"] = cfg.sender
     msg["To"] = cfg.recipient
     prix = f"{total} €" + (" + éléments sur devis" if sur_devis else "")
+    tri = f"\nTri proposé (à vérifier) : {reperes}" if reperes else ""
     lien = f"\n\nPour la lire et répondre : {cfg.espace_url}" if cfg.espace_url else ""
-    msg.set_content(f"Bonjour,\n\nNouvelle demande de {marque}.\nFormule : {formule}\nTotal estimé : {prix}{lien}\n")
+    msg.set_content(f"Bonjour,\n\nNouvelle demande de {marque}.\nFormule : {formule}\nTotal estimé : {prix}{tri}{lien}\n")
     return msg
 
 

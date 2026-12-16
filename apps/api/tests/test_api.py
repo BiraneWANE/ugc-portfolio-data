@@ -163,3 +163,31 @@ def test_reglages_nettoyes(monkeypatch):
     from app.config import Settings
     monkeypatch.setenv("DATABASE_URL", '  "postgresql://u:p@hote/base?sslmode=require&channel_binding=require"   ')
     assert Settings().database_url == "postgresql://u:p@hote/base?sslmode=require&channel_binding=require"
+
+
+def test_supprimer_demande(client, demande, admin_headers):
+    client.post("/demandes", json=demande)
+    d = client.get("/admin/demandes", headers=admin_headers).json()[0]
+    assert client.delete(f"/admin/demandes/{d['id']}").status_code == 401
+    assert client.delete(f"/admin/demandes/{d['id']}", headers=admin_headers).status_code == 204
+    assert client.get("/admin/demandes", headers=admin_headers).json() == []
+    assert client.delete(f"/admin/demandes/{d['id']}", headers=admin_headers).status_code == 404
+
+
+def test_demande_acceptee_avec_devis_gardee(client, demande, admin_headers):
+    client.post("/demandes", json=demande)
+    d = client.get("/admin/demandes", headers=admin_headers).json()[0]
+    client.get(f"/admin/demandes/{d['id']}/devis.pdf", headers=admin_headers)
+    client.patch(f"/admin/demandes/{d['id']}", json={"statut": "acceptee"}, headers=admin_headers)
+    assert client.delete(f"/admin/demandes/{d['id']}", headers=admin_headers).status_code == 409
+
+
+def test_mail_indique_le_tri_propose(client, demande):
+    from app.notify import SmtpConfig
+
+    envoyes = []
+    client.app.state.smtp = SmtpConfig(host="smtp.exemple.fr", sender="site@exemple.fr", recipient="creatrice@exemple.fr")
+    client.app.state.send_mail = lambda cfg, msg: envoyes.append(msg)
+    demande["message"] = "Trois vidéos de notre bougie dans un salon cosy, pour Instagram, urgent."
+    client.post("/demandes", json=demande)
+    assert "Tri proposé (à vérifier) : Maison, urgente" in envoyes[0].get_content()

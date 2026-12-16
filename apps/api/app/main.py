@@ -128,6 +128,26 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             db.commit()
             log.info("demande triée id=%s moteur=%s jetons=%s", demande_id, trace.moteur, demande.tri_jetons)
 
+    def prevenir_creatrice(application: FastAPI, demande_id: str, formule: str, total: int, sur_devis: bool) -> None:
+        with SessionLocal() as db:
+            demande = db.get(Demande, demande_id)
+            if demande is None:
+                return
+            themes = {t["id"]: t["label"] for t in load_themes(settings)}
+            t = demande.tri or {}
+            reperes = []
+            if t.get("categorie"):
+                reperes.append(themes.get(t["categorie"], "Autre"))
+            if t.get("urgence") == "urgente":
+                reperes.append("urgente")
+            if t.get("enfant_mentionne"):
+                reperes.append("enfant à l'image")
+            if t.get("tentative_manipulation") or t.get("hors_cadre"):
+                reperes.append("à vérifier avec prudence")
+            message = notify.build_message(application.state.smtp, demande.marque, formule, total, sur_devis,
+                                           ", ".join(reperes))
+        application.state.send_mail(application.state.smtp, message)
+
     @app.post("/admin/demandes/{demande_id}/tri", response_model=DemandeOut, dependencies=[Depends(current_user)])
     def relancer_tri(demande_id: str, request: Request, db: Session = Depends(get_db)) -> Demande:
         if db.get(Demande, demande_id) is None:
@@ -185,8 +205,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         background.add_task(trier_demande, request.app, demande.id)
         smtp = request.app.state.smtp
         if smtp.configured:
-            message = notify.build_message(smtp, demande.marque, quote.lines[0].label, quote.total, bool(quote.on_quote))
-            background.add_task(request.app.state.send_mail, smtp, message)
+            # Après le tri (les tâches s'enchaînent dans l'ordre) : le mail indique le thème et l'urgence proposés.
+            background.add_task(prevenir_creatrice, request.app, demande.id, quote.lines[0].label, quote.total,
+                                bool(quote.on_quote))
         return DemandeRecue(
             id=demande.id,
             total_eur=quote.total,
@@ -195,11 +216,34 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         )
 
     @app.get("/admin/demandes", response_model=list[DemandeOut], dependencies=[Depends(current_user)])
-    def lister_demandes(statut: str | None = None, db: Session = Depends(get_db)) -> list[Demande]:
+    def lister_demandes(request: Request, background: BackgroundTasks, statut: str | None = None,
+                        db: Session = Depends(get_db)) -> list[Demande]:
         query = select(Demande).order_by(Demande.created_at.desc()).limit(200)
         if statut:
             query = query.where(Demande.statut == statut)
-        return list(db.scalars(query))
+        demandes = list(db.scalars(query))
+        # Tri par le modèle raté (service saturé, clé absente au moment de la demande) : on retente
+        # quand la créatrice ouvre son espace, quelques demandes à la fois.
+        if request.app.state.moteur_tri is not None:
+            a_retrier = [d.id for d in demandes if tri.est_repli(d.tri_moteur) and d.statut in ("nouvelle", "en_cours")]
+            for demande_id in a_retrier[:3]:
+                background.add_task(trier_demande, request.app, demande_id)
+        return demandes
+
+    @app.delete("/admin/demandes/{demande_id}", status_code=status.HTTP_204_NO_CONTENT,
+                dependencies=[Depends(current_user)])
+    def supprimer_demande(demande_id: str, db: Session = Depends(get_db)) -> Response:
+        """Demande de test, ou demande d'effacement d'une marque (RGPD). Une demande avec devis est gardée."""
+        demande = db.get(Demande, demande_id)
+        if demande is None:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "Demande introuvable.")
+        if demande.devis_numero and demande.statut == "acceptee":
+            raise HTTPException(status.HTTP_409_CONFLICT,
+                                "Demande acceptée avec devis : elle est gardée pour la comptabilité.")
+        db.delete(demande)
+        db.commit()
+        log.info("demande supprimée id=%s", demande_id)
+        return Response(status_code=status.HTTP_204_NO_CONTENT)
 
     @app.patch("/admin/demandes/{demande_id}", response_model=DemandeOut, dependencies=[Depends(current_user)])
     def changer_statut(demande_id: str, payload: StatutIn, db: Session = Depends(get_db)) -> Demande:
