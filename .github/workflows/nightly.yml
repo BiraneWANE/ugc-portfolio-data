@@ -27,6 +27,7 @@ jobs:
     steps:
       - name: Tâches de nuit par le service
         if: ${{ env.TACHES_TOKEN != '' && env.API_URL != '' }}
+        working-directory: /  # pas besoin du code ici : le dossier apps/api n'existe pas sans téléchargement
         # Le service gratuit peut être endormi : on le réveille, puis on réessaie quelques fois.
         run: |
           curl -fsS --retry 5 --retry-all-errors --retry-delay 20 --max-time 120 "$API_URL/sante" > /dev/null
