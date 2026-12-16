@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import io
-import os
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 
@@ -11,6 +10,7 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import mm
 from reportlab.pdfgen import canvas
 
+from .config import lire_reglage
 from .quote import Quote
 
 BRUN = HexColor("#3B2A20")
@@ -23,10 +23,10 @@ VALIDITE_JOURS = 30
 @dataclass(frozen=True)
 class Emettrice:
     """Coordonnées légales, lues dans l'environnement : rien de personnel dans le dépôt."""
-    nom: str = field(default_factory=lambda: os.getenv("DEVIS_NOM", "[Nom de la créatrice]"))
-    siren: str = field(default_factory=lambda: os.getenv("DEVIS_SIREN", "[SIREN]"))
-    adresse: str = field(default_factory=lambda: os.getenv("DEVIS_ADRESSE", "[Adresse]"))
-    email: str = field(default_factory=lambda: os.getenv("DEVIS_EMAIL", "[Adresse mail]"))
+    nom: str = field(default_factory=lambda: lire_reglage("DEVIS_NOM", "[Nom de la créatrice]"))
+    siren: str = field(default_factory=lambda: lire_reglage("DEVIS_SIREN", "[SIREN]"))
+    adresse: str = field(default_factory=lambda: lire_reglage("DEVIS_ADRESSE", "[Adresse]"))
+    email: str = field(default_factory=lambda: lire_reglage("DEVIS_EMAIL", "[Adresse mail]"))
 
 
 def numero_devis(annee: int, rang: int) -> str:

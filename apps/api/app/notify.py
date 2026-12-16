@@ -7,24 +7,25 @@ Le mail ne contient que le strict nécessaire ; le détail se lit dans l'espace,
 from __future__ import annotations
 
 import logging
-import os
 import smtplib
 import ssl
 from dataclasses import dataclass, field
 from email.message import EmailMessage
+
+from .config import lire_reglage
 
 log = logging.getLogger("ugc.notify")
 
 
 @dataclass(frozen=True)
 class SmtpConfig:
-    host: str = field(default_factory=lambda: os.getenv("SMTP_HOST", ""))
-    port: int = field(default_factory=lambda: int(os.getenv("SMTP_PORT", "587")))
-    user: str = field(default_factory=lambda: os.getenv("SMTP_USER", ""))
-    password: str = field(default_factory=lambda: os.getenv("SMTP_PASSWORD", ""))
-    sender: str = field(default_factory=lambda: os.getenv("NOTIFY_FROM", ""))
-    recipient: str = field(default_factory=lambda: os.getenv("NOTIFY_TO", ""))
-    espace_url: str = field(default_factory=lambda: os.getenv("ESPACE_URL", ""))
+    host: str = field(default_factory=lambda: lire_reglage("SMTP_HOST", ""))
+    port: int = field(default_factory=lambda: int(lire_reglage("SMTP_PORT", "587")))
+    user: str = field(default_factory=lambda: lire_reglage("SMTP_USER", ""))
+    password: str = field(default_factory=lambda: lire_reglage("SMTP_PASSWORD", ""))
+    sender: str = field(default_factory=lambda: lire_reglage("NOTIFY_FROM", ""))
+    recipient: str = field(default_factory=lambda: lire_reglage("NOTIFY_TO", ""))
+    espace_url: str = field(default_factory=lambda: lire_reglage("ESPACE_URL", ""))
 
     @property
     def configured(self) -> bool:

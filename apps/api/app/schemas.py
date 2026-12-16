@@ -26,6 +26,12 @@ class DemandeIn(BaseModel):
     pseudo: str = Field(default="", max_length=200)
     turnstile_token: str | None = Field(default=None, max_length=4096)
 
+    @field_validator("marque", "contact")
+    @classmethod
+    def une_seule_ligne(cls, value: str) -> str:
+        # Un retour à la ligne dans le nom ferait échouer le mail d'alerte : on le remplace par un espace.
+        return " ".join(value.split())
+
     @field_validator("consentement")
     @classmethod
     def consent_required(cls, value: bool) -> bool:

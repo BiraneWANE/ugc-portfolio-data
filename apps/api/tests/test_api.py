@@ -147,3 +147,19 @@ def test_limite_non_contournable_par_entete(client, demande):
         entetes = {"X-Forwarded-For": f"10.0.0.{i}, 203.0.113.7", "CF-Connecting-IP": f"10.1.1.{i}"}
         codes.append(client.post("/demandes", json=demande, headers=entetes).status_code)
     assert codes[5] == 429
+
+
+def test_nom_sur_une_seule_ligne(client, demande, admin_headers):
+    # Un retour à la ligne dans le nom de la marque empêcherait le mail d'alerte de partir.
+    demande["marque"] = "Marque\r\nBcc: pirate@exemple.fr"
+    reponse = client.post("/demandes", json=demande)
+    assert reponse.status_code == 201
+    liste = client.get("/admin/demandes", headers=admin_headers).json()
+    assert liste[0]["marque"] == "Marque Bcc: pirate@exemple.fr"
+
+
+def test_reglages_nettoyes(monkeypatch):
+    # Une valeur collée avec des espaces ou des guillemets en trop doit quand même marcher.
+    from app.config import Settings
+    monkeypatch.setenv("DATABASE_URL", '  "postgresql://u:p@hote/base?sslmode=require&channel_binding=require"   ')
+    assert Settings().database_url == "postgresql://u:p@hote/base?sslmode=require&channel_binding=require"

@@ -10,7 +10,6 @@
 from __future__ import annotations
 
 import json
-import os
 import re
 import time
 from dataclasses import dataclass
@@ -19,6 +18,8 @@ from typing import Callable, Literal
 
 import httpx
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
+
+from .config import lire_reglage
 
 PROMPT_VERSION = "tri_v1"
 PROMPT = (Path(__file__).parent / "prompts" / f"{PROMPT_VERSION}.md").read_text(encoding="utf-8")
@@ -118,10 +119,10 @@ def moteur_anthropic(api_key: str, model: str, client: httpx.Client | None = Non
 
 
 def moteur_depuis_env() -> tuple[str, Moteur] | None:
-    key = os.getenv("LLM_API_KEY", "")
+    key = lire_reglage("LLM_API_KEY", "")
     if not key:
         return None
-    model = os.getenv("LLM_MODEL", "claude-haiku-5-5")
+    model = lire_reglage("LLM_MODEL", "claude-haiku-5-5")
     return model, moteur_anthropic(key, model)
 
 
