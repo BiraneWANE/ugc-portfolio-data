@@ -15,7 +15,15 @@ const liensUnivers = (univers?.liens ?? []).filter((l) => l?.label && /^https:\/
     <p class="sur-titre"><Texte texte={surTitre} /></p>
     <h1>{site.tagline}</h1>
     <p class="intro">{site.intro}</p>
-    {liensUnivers.length > 0 && (
+    {liensUnivers.length > 0 && univers.style === 'bouton' && (
+      <p class="univers univers-bouton" style={univers.couleur ? `--couleur-univers: ${univers.couleur}` : undefined}>
+        <span>{univers.texte ?? 'Mon univers :'}</span>
+        {liensUnivers.map((l, i) => i === 0
+          ? <a class="mini-bouton" href={l.url} rel="noopener" target="_blank">{l.label}</a>
+          : <a href={l.url} rel="noopener" target="_blank">{l.label}</a>)}
+      </p>
+    )}
+    {liensUnivers.length > 0 && univers.style !== 'bouton' && (
       <p class="univers">
         {univers.texte ?? 'Découvrez aussi'}{' '}
         {liensUnivers.map((l, i) => <>{i > 0 && (i === liensUnivers.length - 1 ? ' et ' : ', ')}<a href={l.url} rel="noopener" target="_blank">{l.label}</a></>)}.
@@ -42,6 +50,11 @@ const liensUnivers = (univers?.liens ?? []).filter((l) => l?.label && /^https:\/
   .univers { margin: -12px 0 0; font-size: 15px; color: var(--texte-doux); }
   .univers a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
   .univers a:hover { color: var(--texte); }
+  .univers-bouton { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+  .univers-bouton .mini-bouton { display: inline-flex; align-items: center; gap: 6px; padding: 7px 16px 8px; border-radius: 999px;
+    background: var(--couleur-univers, #4F7D4B); color: #fff; text-decoration: none; font-weight: 600; font-size: 14px;
+    box-shadow: 0 3px 0 color-mix(in srgb, var(--couleur-univers, #4F7D4B) 70%, #000); transition: transform .15s, box-shadow .15s; }
+  .univers-bouton .mini-bouton:hover { color: #fff; transform: translateY(1px); box-shadow: 0 2px 0 color-mix(in srgb, var(--couleur-univers, #4F7D4B) 70%, #000); }
   .themes { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
   .actions { display: flex; flex-wrap: wrap; gap: 12px; }
   .video-presentation {
