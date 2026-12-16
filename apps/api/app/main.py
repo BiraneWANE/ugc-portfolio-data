@@ -235,13 +235,26 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.delete("/admin/demandes/{demande_id}", status_code=status.HTTP_204_NO_CONTENT,
                 dependencies=[Depends(current_user)])
     def supprimer_demande(demande_id: str, db: Session = Depends(get_db)) -> Response:
-        """Demande de test, ou demande d'effacement d'une marque (RGPD). Une demande avec devis est gardée."""
+        """Demande de test, ou demande d'effacement d'une marque (RGPD).
+
+        Sans devis : la demande est supprimée. Avec un devis : son numéro et ses montants restent
+        (un numéro de devis émis ne doit jamais resservir), mais nom, contact, mail, site et message
+        sont effacés.
+        """
         demande = db.get(Demande, demande_id)
         if demande is None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "Demande introuvable.")
-        if demande.devis_numero and demande.statut == "acceptee":
-            raise HTTPException(status.HTTP_409_CONFLICT,
-                                "Demande acceptée avec devis : elle est gardée pour la comptabilité.")
+        if demande.devis_numero:
+            demande.marque = "Demande effacée"
+            demande.contact = "-"
+            demande.email = "efface@invalid.invalid"
+            demande.site_marque = None
+            demande.message = "(contenu effacé à la demande de la marque)"
+            demande.tri = None
+            db.commit()
+            log.info("demande anonymisée id=%s (devis %s gardé)", demande_id, demande.devis_numero)
+            return Response(status_code=status.HTTP_200_OK, content='{"anonymisee": true}',
+                            media_type="application/json")
         db.delete(demande)
         db.commit()
         log.info("demande supprimée id=%s", demande_id)
@@ -265,7 +278,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if not demande.devis_numero:
             prefixe = f"D-{jour.year}-"
             deja = db.scalars(select(Demande.devis_numero).where(Demande.devis_numero.like(prefixe + "%"))).all()
-            demande.devis_numero = devis.numero_devis(jour.year, len(deja) + 1)
+            # Numéro suivant le plus grand déjà émis (et non le nombre de devis) : jamais deux fois le même.
+            rangs = [int(n.rsplit("-", 1)[1]) for n in deja if n.rsplit("-", 1)[1].isdigit()]
+            demande.devis_numero = devis.numero_devis(jour.year, max(rangs, default=0) + 1)
             db.commit()
         pricing = load_pricing_for(settings)
         quote = compute_quote(pricing, demande.format, demande.quantite, demande.options, demande.sur_devis)

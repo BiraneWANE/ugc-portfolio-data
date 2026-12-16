@@ -174,12 +174,29 @@ def test_supprimer_demande(client, demande, admin_headers):
     assert client.delete(f"/admin/demandes/{d['id']}", headers=admin_headers).status_code == 404
 
 
-def test_demande_acceptee_avec_devis_gardee(client, demande, admin_headers):
+def test_demande_avec_devis_anonymisee_numero_garde(client, demande, admin_headers):
     client.post("/demandes", json=demande)
     d = client.get("/admin/demandes", headers=admin_headers).json()[0]
     client.get(f"/admin/demandes/{d['id']}/devis.pdf", headers=admin_headers)
     client.patch(f"/admin/demandes/{d['id']}", json={"statut": "acceptee"}, headers=admin_headers)
-    assert client.delete(f"/admin/demandes/{d['id']}", headers=admin_headers).status_code == 409
+    r = client.delete(f"/admin/demandes/{d['id']}", headers=admin_headers)
+    assert r.status_code == 200 and r.json() == {"anonymisee": True}
+    reste = client.get("/admin/demandes", headers=admin_headers).json()
+    assert len(reste) == 1 and reste[0]["devis_numero"].endswith("-001")
+    assert reste[0]["marque"] == "Demande effacée" and demande["email"] not in str(reste[0])
+
+
+def test_numero_de_devis_jamais_reutilise(client, demande, admin_headers):
+    for _ in range(3):
+        client.post("/demandes", json=demande)
+    ids = [d["id"] for d in client.get("/admin/demandes", headers=admin_headers).json()]
+    for i in ids[:2]:
+        client.get(f"/admin/demandes/{i}/devis.pdf", headers=admin_headers)
+    # La demande effacée garde son numéro 001 ; le devis suivant prend bien le numéro 003.
+    client.delete(f"/admin/demandes/{ids[0]}", headers=admin_headers)
+    client.get(f"/admin/demandes/{ids[2]}/devis.pdf", headers=admin_headers)
+    numeros = sorted(d["devis_numero"][-3:] for d in client.get("/admin/demandes", headers=admin_headers).json())
+    assert numeros == ["001", "002", "003"]
 
 
 def test_mail_indique_le_tri_propose(client, demande):

@@ -223,7 +223,10 @@ async function chargerDemandes() {
     });
     const effacer = element('button', { type: 'button', class: 'discret' }, 'Supprimer');
     effacer.addEventListener('click', async () => {
-      if (!confirm(`Supprimer définitivement la demande de « ${d.marque} » ? (demande de test, ou marque qui demande l'effacement de ses données)`)) return;
+      const question = d.devis_numero
+        ? `Effacer les coordonnées et le message de « ${d.marque} » ? Le devis ${d.devis_numero} et ses montants sont gardés pour la comptabilité.`
+        : `Supprimer définitivement la demande de « ${d.marque} » ? (demande de test, ou marque qui demande l'effacement de ses données)`;
+      if (!confirm(question)) return;
       try { await api(`/demandes/${d.id}`, { method: 'DELETE' }); chargerDemandes(); chargerSuivi(); }
       catch (err) { alerte(li, err.message); }
     });
