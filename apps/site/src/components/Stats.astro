@@ -3,20 +3,32 @@ import site from '../data/site.json';
 import Texte from './Texte.astro';
 import { chiffresReels, marquesReelles } from '../lib/provisoire.js';
 const chiffres = chiffresReels(site.stats);
-const marques = marquesReelles(site.brands);
+const marques = marquesReelles(site.brands, site.afficherMarques);
+const avecLogo = marques.filter((m) => m.logo);
+const sansLogo = marques.filter((m) => !m.logo);
 ---
 <section class="bande" aria-label="Chiffres clés">
   <div class="conteneur grille">
     {chiffres.map((s) => (
       <div><p class="valeur"><Texte texte={s.value} /></p><p class="libelle"><Texte texte={s.label} /></p></div>
     ))}
-    {marques.length > 0 && (
+    {avecLogo.length === 0 && sansLogo.length > 0 && (
       <div>
         <p class="sur-titre">Ils m'ont fait confiance</p>
-        <p class="marques">{marques.join(' · ')}</p>
+        <p class="marques">{sansLogo.map((m) => m.nom).join(' · ')}</p>
       </div>
     )}
   </div>
+  {avecLogo.length > 0 && (
+    <div class="conteneur confiance">
+      <p class="sur-titre">Ils m'ont fait confiance</p>
+      <ul class="logos">
+        {avecLogo.map((m) => (
+          <li><img src={`/logos/${m.logo}`} alt={m.nom} title={m.nom} loading="lazy" decoding="async" /></li>
+        ))}
+      </ul>
+    </div>
+  )}
 </section>
 <style>
   .bande { background: var(--fond-2); }
@@ -24,4 +36,9 @@ const marques = marquesReelles(site.brands);
   .valeur { margin: 0; font-family: var(--titre); font-size: 36px; font-weight: 600; }
   .libelle { margin: 0; font-size: 14px; color: var(--texte-doux); }
   .marques { margin: 6px 0 0; }
+  .confiance { padding-bottom: 32px; text-align: center; }
+  .logos { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 20px 36px; justify-content: center; align-items: center; }
+  .logos img { display: block; height: 36px; width: auto; max-width: 120px; object-fit: contain; filter: grayscale(1); opacity: 0.75; transition: filter 0.2s, opacity 0.2s; }
+  .logos li:hover img { filter: none; opacity: 1; }
+  @media (max-width: 600px) { .logos { gap: 16px 24px; } .logos img { height: 28px; max-width: 110px; } }
 </style>

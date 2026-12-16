@@ -8,9 +8,14 @@ describe('textes provisoires jamais affichés', () => {
     expect(estProvisoire('Kobo')).toBe(false);
   });
   it('enlève les marques et chiffres provisoires', () => {
-    expect(marquesReelles(['[Marque 1]', 'Kobo'])).toEqual(['Kobo']);
+    expect(marquesReelles(['[Marque 1]', 'Kobo'])).toEqual([{ nom: 'Kobo', logo: null }]);
     expect(chiffresReels([{ value: '[XX]', label: 'vidéos' }, { value: '5 jours', label: 'délai' }]))
       .toEqual([{ value: '5 jours', label: 'délai' }]);
+  });
+  it('marques avec logo, et liste cachée sur demande', () => {
+    const marques = [{ nom: 'Decathlon', logo: 'decathlon.svg' }, 'Kobo'];
+    expect(marquesReelles(marques)).toEqual([{ nom: 'Decathlon', logo: 'decathlon.svg' }, { nom: 'Kobo', logo: null }]);
+    expect(marquesReelles(marques, false)).toEqual([]);
   });
   it('en ligne, la galerie ne garde que les vraies vidéos', () => {
     const exemple = { brand: '[Marque]', title: 'Soin' };

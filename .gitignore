@@ -245,3 +245,4 @@ docs/0006_suite.md
 
 # Le site a besoin de son dossier lib (ignoré par la règle Python « lib/ » plus haut)
 !apps/site/src/lib/
+apps/site/public/logos/

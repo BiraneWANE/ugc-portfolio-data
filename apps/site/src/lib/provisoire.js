@@ -4,8 +4,14 @@ export function estProvisoire(texte) {
   return typeof texte === 'string' && /\[[^\]]*\]/.test(texte);
 }
 
-export function marquesReelles(marques = []) {
-  return marques.filter((m) => m && !estProvisoire(m));
+// Une marque s'écrit « Kobo » ou { "nom": "Kobo", "logo": "kobo.svg" } (fichier du dossier logos).
+// Résultat : toujours { nom, logo }, sans les marques provisoires ; liste vide si la créatrice
+// a mis "afficherMarques": false (par exemple en attendant de valider la liste).
+export function marquesReelles(marques = [], afficher = true) {
+  if (afficher === false) return [];
+  return marques
+    .map((m) => (typeof m === 'string' ? { nom: m, logo: null } : { nom: m?.nom, logo: m?.logo ?? null }))
+    .filter((m) => m.nom && !estProvisoire(m.nom));
 }
 
 export function chiffresReels(chiffres = []) {

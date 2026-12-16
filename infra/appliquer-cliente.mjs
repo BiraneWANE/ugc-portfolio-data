@@ -3,7 +3,7 @@
 //   node infra/appliquer-cliente.mjs clientes/demo
 // Le dossier doit contenir site.json, pricing.json et theme.json. Les fichiers sont vérifiés,
 // puis copiés dans apps/site/src/data ; theme.json devient apps/site/src/styles/theme.css.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -28,6 +28,19 @@ verifier(pricing.packDiscount >= 0 && pricing.packDiscount < 1, 'packDiscount do
 const couleur = /^#[0-9a-fA-F]{6}$/;
 for (const [nom, valeur] of Object.entries(theme.couleurs ?? {})) {
   verifier(/^[a-z0-9-]+$/.test(nom) && couleur.test(valeur), `theme.json, couleur « ${nom} » invalide`);
+}
+
+// Logos des marques : fichiers du dossier logos/ de la créatrice, copiés dans le site.
+const logos = (site.brands ?? []).filter((m) => m && typeof m === 'object' && m.logo).map((m) => m.logo);
+for (const logo of logos) {
+  verifier(/^[a-z0-9-]+\.(svg|webp|png)$/.test(logo), `logo « ${logo} » : nom en minuscules, sans espace, en .svg, .webp ou .png`);
+  verifier(existsSync(join(dossier, 'logos', logo)), `logo « ${logo} » introuvable dans le dossier logos`);
+}
+const dossierLogos = join(racine, 'apps/site/public/logos');
+rmSync(dossierLogos, { recursive: true, force: true });
+if (logos.length > 0) {
+  mkdirSync(dossierLogos, { recursive: true });
+  for (const logo of logos) copyFileSync(join(dossier, 'logos', logo), join(dossierLogos, logo));
 }
 
 writeFileSync(join(racine, 'apps/site/src/data/site.json'), JSON.stringify(site, null, 2) + '\n');
