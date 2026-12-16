@@ -1,5 +1,9 @@
-# Chaque nuit : suppression des demandes anciennes (RGPD).
-# Nécessite le secret DATABASE_URL dans les réglages du dépôt (Settings > Secrets and variables > Actions).
+# Chaque nuit : suppression des demandes anciennes (RGPD), alertes de fin de droits, rappels d'expiration des clés.
+# Méthode conseillée : le service fait ces tâches lui-même (il a les réglages d'envoi de mail).
+#   GitHub : variable API_URL (ex. https://mon-service.onrender.com) et secret TACHES_TOKEN.
+#   Render : le même TACHES_TOKEN dans les réglages du service.
+# Ancienne méthode, gardée tant que TACHES_TOKEN n'est pas réglé : purge directe avec le secret DATABASE_URL
+# (sans mail : les alertes ne partent pas).
 name: nightly
 
 on:
@@ -11,18 +15,30 @@ permissions:
   contents: read
 
 jobs:
-  purge:
+  taches:
     runs-on: ubuntu-latest
     if: ${{ vars.PURGE_ENABLED == 'true' }}
+    env:
+      API_URL: ${{ vars.API_URL }}
+      TACHES_TOKEN: ${{ secrets.TACHES_TOKEN }}
     defaults:
       run:
         working-directory: apps/api
     steps:
+      - name: Tâches de nuit par le service
+        if: ${{ env.TACHES_TOKEN != '' && env.API_URL != '' }}
+        # Le service gratuit peut être endormi : on le réveille, puis on réessaie quelques fois.
+        run: |
+          curl -fsS --retry 5 --retry-all-errors --retry-delay 20 --max-time 120 "$API_URL/sante" > /dev/null
+          curl -fsS --retry 3 --retry-all-errors --retry-delay 20 --max-time 120 -X POST \
+            -H "X-Taches-Token: $TACHES_TOKEN" "$API_URL/taches/nuit"
       - uses: actions/checkout@v7
+        if: ${{ env.TACHES_TOKEN == '' || env.API_URL == '' }}
       - uses: actions/setup-python@v7
+        if: ${{ env.TACHES_TOKEN == '' || env.API_URL == '' }}
         with:
           python-version: "3.12"
-      - run: pip install -r requirements.txt
-      - run: python -m app.purge
+      - if: ${{ env.TACHES_TOKEN == '' || env.API_URL == '' }}
+        run: pip install -r requirements.txt && python -m app.purge
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}

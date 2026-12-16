@@ -16,6 +16,7 @@ from pathlib import Path
 from fastapi.staticfiles import StaticFiles
 
 from . import bunny, devis, notify, tri
+from .taches import router as taches_router
 from .suivi import router as suivi_router
 from .admin import current_user, public_router, router as admin_router
 from .config import Settings, get_settings, load_pricing_for, load_themes, pricing_text
@@ -67,6 +68,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.limiter = limiter
     app.state.login_limiter = RateLimiter(5, 900)
     app.state.sessions = SessionLocal
+    app.state.engine = engine
     app.state.bunny_create = bunny.create_video
     app.state.bunny_delete = bunny.delete_video
     app.state.smtp = notify.SmtpConfig()
@@ -276,6 +278,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(admin_router, prefix="/admin")
     app.include_router(suivi_router, prefix="/admin")
     app.include_router(public_router)
+    app.include_router(taches_router)
     if STATIC_DIR.exists():
         app.mount("/espace", StaticFiles(directory=STATIC_DIR, html=True), name="espace")
     return app
