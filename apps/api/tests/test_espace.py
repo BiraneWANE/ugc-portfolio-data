@@ -156,3 +156,24 @@ def test_lien_de_reconstruction_mal_colle_ne_bloque_pas(client, compte, monkeypa
         client.app.state.settings = dataclasses.replace(client.app.state.settings, deploy_hook_url=mauvais)
         r = client.patch("/admin/videos/vid-hook", json={"publiee": True}, headers=ESPACE)
         assert r.status_code == 200, (mauvais, r.text)
+
+
+def test_reinitialiser_compte(client, compte, settings, monkeypatch):
+    """Nouvelle clé : l'ancienne ne marche plus, les sessions ouvertes sont fermées."""
+    from app import users
+
+    email, _, ancienne_cle = compte
+    assert connecter(client, compte).status_code == 204
+    assert client.get("/admin/moi").status_code == 200
+
+    monkeypatch.setattr(users, "get_settings", lambda: settings)
+    nouvelle_cle = users.reinitialiser(email, "nouveau-mot-de-passe-456")
+    assert nouvelle_cle != ancienne_cle
+    assert client.get("/admin/moi").status_code == 401  # session fermée
+
+    ancien = client.post("/admin/connexion", json={"email": email, "mot_de_passe": "nouveau-mot-de-passe-456",
+                                                   "code": totp_code(ancienne_cle)})
+    assert ancien.status_code == 401
+    neuf = client.post("/admin/connexion", json={"email": email, "mot_de_passe": "nouveau-mot-de-passe-456",
+                                                 "code": totp_code(nouvelle_cle)})
+    assert neuf.status_code == 204
