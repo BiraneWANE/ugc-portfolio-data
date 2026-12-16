@@ -12,6 +12,11 @@ updates:
   - package-ecosystem: docker
     directory: /apps/api
     schedule: { interval: weekly }
+    # On reste sur Python 3.12 (comme la CI), suivi en sécurité jusqu'en 2028.
+    # Un changement de version de Python se décide à la main, pas en automatique.
+    ignore:
+      - dependency-name: python
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: monthly }
