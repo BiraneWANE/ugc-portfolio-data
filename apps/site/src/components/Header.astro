@@ -1,10 +1,12 @@
 ---
 import site from '../data/site.json';
+import { videosDuSite } from '../lib/galerie.js';
+const aDesVideos = (await videosDuSite()).length > 0;
 ---
 <header class="conteneur entete">
   <a class="logo" href="/">{site.name}</a>
   <nav aria-label="Navigation principale">
-    <a href="#videos">Vidéos</a>
+    {aDesVideos && <a href="#videos">Vidéos</a>}
     <a href="#methode">Méthode</a>
     <a href="#tarifs">Tarifs</a>
     <a href="#faq">FAQ</a>

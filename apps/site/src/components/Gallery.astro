@@ -1,9 +1,10 @@
 ---
 import site from '../data/site.json';
-import { loadVideos } from '../lib/videos.js';
-const videos = await loadVideos(site.videos, import.meta.env.PUBLIC_API_URL);
+import { videosDuSite } from '../lib/galerie.js';
+const videos = await videosDuSite();
 const themeLabel = Object.fromEntries(site.themes.map((t) => [t.id, t.label]));
 ---
+{videos.length > 0 && (
 <section id="videos" class="conteneur galerie">
   <h2>Mes vidéos</h2>
   <div class="filtres" role="group" aria-label="Filtrer les vidéos par thème">
@@ -30,6 +31,7 @@ const themeLabel = Object.fromEntries(site.themes.map((t) => [t.id, t.label]));
   </ul>
   <p class="vide" hidden>Pas encore de vidéo dans ce thème.</p>
 </section>
+)}
 <script>
   // Lecture au clic : rien n'est téléchargé tant que la visiteuse ne lance pas la vidéo.
   document.querySelectorAll<HTMLElement>('.lecteur').forEach((bloc) => {

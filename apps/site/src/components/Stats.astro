@@ -1,16 +1,21 @@
 ---
 import site from '../data/site.json';
 import Texte from './Texte.astro';
+import { chiffresReels, marquesReelles } from '../lib/provisoire.js';
+const chiffres = chiffresReels(site.stats);
+const marques = marquesReelles(site.brands);
 ---
 <section class="bande" aria-label="Chiffres clés">
   <div class="conteneur grille">
-    {site.stats.map((s) => (
+    {chiffres.map((s) => (
       <div><p class="valeur"><Texte texte={s.value} /></p><p class="libelle"><Texte texte={s.label} /></p></div>
     ))}
-    <div>
-      <p class="sur-titre">Ils m'ont fait confiance</p>
-      <p class="marques">{site.brands.join(' · ')}</p>
-    </div>
+    {marques.length > 0 && (
+      <div>
+        <p class="sur-titre">Ils m'ont fait confiance</p>
+        <p class="marques">{marques.join(' · ')}</p>
+      </div>
+    )}
   </div>
 </section>
 <style>
