@@ -1,8 +1,6 @@
 ---
 import site from '../data/site.json';
 import Texte from './Texte.astro';
-import { videosDuSite } from '../lib/galerie.js';
-const aDesVideos = (await videosDuSite()).length > 0;
 // Petit texte au-dessus du titre : personnalisable, sinon « Créatrice UGC à <ville> ».
 const surTitre = site.surTitre ?? `Créatrice UGC à ${site.city}`;
 // Vidéo de présentation : le bloc n'apparaît que si une adresse de vidéo est renseignée.
@@ -18,7 +16,7 @@ const videoPresentation = site.videoPresentation;
     </ul>
     <div class="actions">
       <a class="bouton bouton-plein" href="#tarifs">Voir les tarifs</a>
-      {aDesVideos && <a class="bouton bouton-contour" href="#videos">Voir les vidéos</a>}
+      <a class="bouton bouton-contour" href="#videos">Voir les vidéos</a>
     </div>
   </div>
   {videoPresentation && (

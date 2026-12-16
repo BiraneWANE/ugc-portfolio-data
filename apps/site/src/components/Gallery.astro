@@ -4,9 +4,10 @@ import { videosDuSite } from '../lib/galerie.js';
 const videos = await videosDuSite();
 const themeLabel = Object.fromEntries(site.themes.map((t) => [t.id, t.label]));
 ---
-{videos.length > 0 && (
 <section id="videos" class="conteneur galerie">
   <h2>Mes vidéos</h2>
+  {videos.length === 0 && <p class="bientot">Les premières vidéos arrivent très bientôt.</p>}
+  {videos.length > 0 && (<>
   <div class="filtres" role="group" aria-label="Filtrer les vidéos par thème">
     <button type="button" class="filtre actif" data-filtre="tous" aria-pressed="true">Toutes</button>
     {site.themes.map((t) => (
@@ -30,8 +31,8 @@ const themeLabel = Object.fromEntries(site.themes.map((t) => [t.id, t.label]));
     ))}
   </ul>
   <p class="vide" hidden>Pas encore de vidéo dans ce thème.</p>
+  </>)}
 </section>
-)}
 <script>
   // Lecture au clic : rien n'est téléchargé tant que la visiteuse ne lance pas la vidéo.
   document.querySelectorAll<HTMLElement>('.lecteur').forEach((bloc) => {
@@ -104,5 +105,5 @@ const themeLabel = Object.fromEntries(site.themes.map((t) => [t.id, t.label]));
   .lire:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
   .titre { margin: 0; font-weight: 700; }
   .contexte { margin: 0; font-size: 14px; color: var(--texte-doux); }
-  .vide { margin: 0; color: var(--texte-doux); }
+  .vide, .bientot { margin: 0; color: var(--texte-doux); }
 </style>
