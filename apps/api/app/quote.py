@@ -66,6 +66,9 @@ def compute_quote(pricing: dict, fmt: str, quantity: int, options: list[str] | N
     for item_id in on_quote or []:
         if item_id not in all_on_quote:
             raise QuoteError(f"Élément sur devis inconnu : {item_id}")
-        notes.append(all_on_quote[item_id]["note"])
+        item = all_on_quote[item_id]
+        note = item.get("note", "")
+        # « Enfants à l'image : prix à discuter… » : le libellé d'abord, sinon la note seule ne veut rien dire.
+        notes.append(f"{item['label']} : {note[:1].lower()}{note[1:]}" if note else item["label"])
 
     return Quote(total=sum(line.amount for line in lines), lines=lines, on_quote=notes)

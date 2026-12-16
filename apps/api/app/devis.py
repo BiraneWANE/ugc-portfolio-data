@@ -83,8 +83,8 @@ def build_pdf(emettrice: Emettrice, numero: str, jour: date, client: dict, quote
         y -= 7 * mm
     for note in quote.on_quote:
         c.setFillColor(GRIS)
-        c.drawString(marge, y, f"Sur devis : {note}")
-        c.drawRightString(largeur - marge, y, "à définir")
+        c.drawString(marge, y, note)
+        c.drawRightString(largeur - marge, y, "Sur devis")
         c.setFillColor(BRUN)
         y -= 7 * mm
 

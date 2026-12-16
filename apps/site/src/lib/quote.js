@@ -32,7 +32,8 @@ export function computeQuote(pricing, selection) {
   const onQuote = (selection.onQuote ?? []).map((id) => {
     const item = pricing.onQuote.find((o) => o.id === id);
     if (!item) throw new Error(`Élément sur devis inconnu : ${id}`);
-    return item.note;
+    // « Enfants à l'image : prix à discuter… » : le libellé d'abord, sinon la note seule ne veut rien dire.
+    return item.note ? `${item.label} : ${item.note.charAt(0).toLowerCase()}${item.note.slice(1)}` : item.label;
   });
 
   const total = lines.reduce((sum, line) => sum + line.amount, 0);
