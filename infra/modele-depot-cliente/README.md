@@ -14,6 +14,8 @@ Le bloc `editrice` de `site.json` (nom, statut, SIREN, adresse) remplit la page 
 Bandeau « Ils m'ont fait confiance » : chaque marque de `brands` s'écrit `{ "nom": "Decathlon", "logo": "decathlon.svg" }`, le fichier étant posé dans `config/logos/` (nom en minuscules, sans espace, en .svg, .webp ou .png). Les logos s'affichent en gris, en couleur au survol. Pour préparer la liste sans la montrer (en attendant l'accord de la créatrice), ajouter `"afficherMarques": false` dans `site.json`. Ne mettre que des marques avec qui la créatrice a vraiment travaillé.
 
 Ligne vers l'univers de la créatrice (facultative), sous le texte d'accroche : `"univers": { "texte": "Découvrez aussi notre quotidien sur", "liens": [{ "label": "le blog", "url": "https://..." }] }`. Avec `"style": "bouton"` (et `"couleur"` en option), le premier lien devient un petit bouton. Liens en https uniquement ; ils s'ouvrent dans un nouvel onglet pour que la marque garde le site ouvert.
+
+Ligne « Site créé par » (facultative), tout en bas du pied de page : `"realisePar": { "texte": "Site créé par SabrinaMW", "lienTexte": "Envie d'un site comme celui-ci ?", "url": "https://..." }`. Sans `url` (ou si l'adresse n'est pas en https), seul le texte s'affiche.
 | `config/pricing.json` | Grille de prix |
 | `config/theme.json` | Couleurs de la charte |
 | `build.sh` | Construction du site (appelée par Cloudflare Pages) |

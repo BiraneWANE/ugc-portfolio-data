@@ -12,6 +12,10 @@ const liens = Array.isArray(site.liens) && site.liens.length > 0
       ...(insta ? [{ label: `Instagram @${insta}`, url: `https://www.instagram.com/${insta}/` }] : []),
       ...(tiktok ? [{ label: `TikTok @${tiktok}`, url: `https://www.tiktok.com/@${tiktok}` }] : []),
     ];
+// Ligne facultative « Site créé par » tout en bas, réglée par « realisePar » dans site.json :
+// "realisePar": { "texte": "Site créé par ...", "lienTexte": "Envie d'un site comme celui-ci ?", "url": "https://..." }
+const realisePar = site.realisePar ?? null;
+const lienRealisePar = realisePar && /^https:\/\//.test(realisePar.url ?? '') ? realisePar.url : null;
 ---
 <footer id="contact" class="pied">
   <div class="conteneur interieur">
@@ -22,9 +26,18 @@ const liens = Array.isArray(site.liens) && site.liens.length > 0
     </span>
     <a href="/mentions-legales">Mentions légales</a>
   </div>
+  {realisePar?.texte && (
+    <p class="conteneur realise-par">
+      {realisePar.texte}
+      {lienRealisePar && <> · <a href={lienRealisePar} rel="noopener" target="_blank">{realisePar.lienTexte ?? 'Envie d’un site comme celui-ci ?'}</a></>}
+    </p>
+  )}
 </footer>
 <style>
   .pied { background: var(--fond-2); }
   .interieur { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: center; padding-block: 32px; font-size: 14px; }
   .nom { font-family: var(--titre); font-size: 22px; font-weight: 600; }
+  .realise-par { margin: 0; padding-block: 0 20px; font-size: 13px; color: var(--texte-doux); text-align: center; }
+  .realise-par a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+  .realise-par a:hover { color: var(--texte); }
 </style>
